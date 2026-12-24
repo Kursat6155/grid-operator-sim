@@ -271,13 +271,13 @@ intervals from 2,000 resamples. All runs were done with at most 4 processes.
 <!-- table:des_ordinary -->
 | Operator | EENS (MWh/yr) | Generation cost (M USD/yr) | Cascades (per yr) | Largest event (MW) |
 | --- | --- | --- | --- | --- |
-| O0 | 564300.2 [350104.6, 850059.5] | 116.39 [112.36, 121.02] | 2112.38 | 1215.3 |
+| O0 | 477965.6 [348092.1, 597078.7] | 116.79 [113.21, 121.05] | 1806.62 | 1215.0 |
 | O1 | 1807.2 [869.5, 2958.1] | 121.36 [119.93, 122.75] | 0.12 | 165.7 |
 | O2 | 1798.5 [861.1, 2949.4] | 122.29 [120.89, 123.67] | 0.07 | 146.8 |
 <!-- table:des_ordinary_end -->
 
 O0 is shown only as a "what if nobody acts" reference. With the base 1.0 h
-re-energisation after an overload trip it averages 0.56 million MWh/yr of
+re-energisation after an overload trip it averages 0.48 million MWh/yr of
 unserved energy over 8 seeds, but that number depends mostly on the
 re-energisation assumption (see the overload sensitivity below) and is not a
 headline comparison. O1 corrective action cuts EENS to 1,807 MWh/yr and
@@ -301,24 +301,24 @@ shortage from unit outages alone; the residual is network-related:
 This is a main finding: 1,651 of the 1,807 MWh/yr under O1 (about 91%) is
 generation shortage that no line redispatch can remove, and only 156 MWh/yr
 is network-related. O2 reduces the network-related part by about 9 MWh/yr;
-the large-looking O0 reference is almost entirely network-related (562,074
-of 564,300 MWh/yr) because no operator reacts to cascades.
+the large-looking O0 reference is almost entirely network-related (475,739
+of 477,966 MWh/yr) because no operator reacts to cascades.
 
 <!-- table:des_paired -->
 | Scenario | Pair | EENS difference (MWh) | Cost difference (M USD) | Cascade difference | Largest event difference (MW) |
 | --- | --- | --- | --- | --- | --- |
-| Ordinary | O1-O0 | -561845.5 [-845227.8, -349388.2] | 5.905 [4.839, 7.047] | -2112.38 [-3092.80, -1345.88] | -1037.7 [-1167.4, -900.0] |
+| Ordinary | O1-O0 | -475510.9 [-592473.1, -347402.8] | 5.504 [4.635, 6.494] | -1806.62 [-2238.03, -1332.10] | -1037.4 [-1167.1, -899.9] |
 | Ordinary | O2-O1 | -8.7 [-24.8, -0.3] | 0.923 [0.868, 0.982] | -0.05 [-0.15, 0.00] | -18.9 [-54.3, -0.6] |
-| Ordinary | O2-O0 | -561845.5 [-845227.8, -349388.2] | 6.835 [5.744, 8.011] | -2112.38 [-3092.80, -1345.88] | -1037.7 [-1167.4, -900.0] |
-| Storm 20x | O1-O0 | -38495.8 [-51087.9, -26754.4] | 0.413 [0.341, 0.489] | -136.33 [-179.14, -96.40] | -674.0 [-856.2, -500.1] |
+| Ordinary | O2-O0 | -475510.9 [-592473.1, -347402.8] | 6.434 [5.567, 7.401] | -1806.62 [-2238.03, -1332.10] | -1037.4 [-1167.1, -899.9] |
+| Storm 20x | O1-O0 | -38668.7 [-51322.6, -26758.2] | 0.414 [0.342, 0.490] | -137.00 [-179.94, -96.77] | -672.4 [-854.6, -499.1] |
 | Storm 20x | O2-O1 | -27.7 [-53.4, -7.7] | 0.072 [0.058, 0.087] | -0.11 [-0.22, -0.02] | -57.1 [-104.0, -19.8] |
-| Storm 20x | O2-O0 | -38538.8 [-51146.3, -26755.9] | 0.485 [0.404, 0.567] | -136.53 [-179.31, -96.70] | -750.2 [-927.8, -567.0] |
-| Storm 50x | O1-O0 | -64964.1 [-77842.5, -51390.8] | 0.589 [0.502, 0.676] | -220.00 [-263.00, -174.70] | -753.2 [-896.0, -600.7] |
+| Storm 20x | O2-O0 | -38711.7 [-51360.2, -26760.0] | 0.487 [0.405, 0.569] | -137.20 [-180.04, -96.96] | -748.6 [-926.7, -567.0] |
+| Storm 50x | O1-O0 | -63579.0 [-76189.7, -50299.3] | 0.582 [0.498, 0.665] | -214.73 [-256.37, -171.17] | -749.9 [-894.4, -599.2] |
 | Storm 50x | O2-O1 | -155.9 [-213.0, -102.6] | 0.195 [0.163, 0.230] | -0.48 [-0.66, -0.30] | -254.3 [-331.7, -181.3] |
-| Storm 50x | O2-O0 | -65122.1 [-78032.1, -51484.1] | 0.774 [0.641, 0.925] | -220.43 [-263.70, -175.10] | -974.3 [-1120.7, -819.8] |
-| Storm 100x | O1-O0 | -91656.3 [-103750.7, -78602.7] | 0.951 [0.807, 1.140] | -280.83 [-318.27, -243.47] | -642.7 [-792.3, -498.8] |
-| Storm 100x | O2-O1 | -524.6 [-646.0, -410.4] | 0.386 [0.343, 0.432] | -1.64 [-2.06, -1.26] | -405.6 [-483.1, -327.4] |
-| Storm 100x | O2-O0 | -92105.3 [-104348.2, -78870.9] | 1.299 [1.118, 1.519] | -282.33 [-319.70, -244.66] | -1141.4 [-1262.1, -1007.1] |
+| Storm 50x | O2-O0 | -63736.9 [-76379.0, -50470.9] | 0.767 [0.638, 0.918] | -215.17 [-256.67, -171.40] | -971.0 [-1115.8, -816.6] |
+| Storm 100x | O1-O0 | -91028.1 [-103049.5, -77995.6] | 0.945 [0.804, 1.134] | -278.70 [-315.07, -241.03] | -635.2 [-782.7, -493.6] |
+| Storm 100x | O2-O1 | -524.4 [-645.9, -410.4] | 0.386 [0.343, 0.432] | -1.64 [-2.06, -1.26] | -405.6 [-483.1, -327.4] |
+| Storm 100x | O2-O0 | -91477.1 [-103642.4, -78397.0] | 1.293 [1.114, 1.515] | -280.20 [-316.74, -241.93] | -1133.8 [-1255.1, -996.0] |
 <!-- table:des_paired_end -->
 
 In the storm weeks the picture changes:
@@ -326,21 +326,21 @@ In the storm weeks the picture changes:
 <!-- table:des_storm -->
 | Multiplier | Operator | EENS (MWh/week) | Generation cost (M USD/week) | Cascades (per week) | Largest event (MW) |
 | --- | --- | --- | --- | --- | --- |
-| 20x | O0 | 39437.2 [27878.0, 51656.0] | 3.43 [3.19, 3.70] | 136.57 | 794.1 |
+| 20x | O0 | 39610.1 [28034.4, 51895.3] | 3.43 [3.19, 3.70] | 137.23 | 792.5 |
 | 20x | O1 | 374.6 [101.5, 793.3] | 3.84 [3.72, 3.98] | 0.16 | 95.6 |
-| 20x | O2 | 346.8 [76.4, 759.3] | 3.91 [3.79, 4.05] | 0.05 | 38.5 |
-| 50x | O0 | 66150.4 [52747.9, 78774.8] | 3.29 [3.02, 3.57] | 220.73 | 1132.7 |
+| 20x | O2 | 346.8 [77.2, 765.4] | 3.91 [3.78, 4.04] | 0.05 | 38.5 |
+| 50x | O0 | 64765.2 [51613.3, 77231.5] | 3.29 [3.03, 3.58] | 215.47 | 1129.5 |
 | 50x | O1 | 649.7 [359.9, 1073.0] | 3.87 [3.74, 4.01] | 0.64 | 350.0 |
-| 50x | O2 | 493.8 [209.3, 942.0] | 4.06 [3.94, 4.19] | 0.16 | 95.7 |
-| 100x | O0 | 93935.1 [81044.5, 105252.1] | 3.09 [2.82, 3.39] | 282.57 | 1340.1 |
-| 100x | O1 | 2304.1 [1657.4, 3108.0] | 4.01 [3.88, 4.14] | 2.37 | 694.6 |
+| 50x | O2 | 493.8 [206.7, 938.4] | 4.06 [3.94, 4.19] | 0.16 | 95.7 |
+| 100x | O0 | 93306.9 [80742.7, 104763.2] | 3.09 [2.82, 3.39] | 280.43 | 1332.6 |
+| 100x | O1 | 2304.0 [1630.2, 3078.9] | 4.01 [3.87, 4.15] | 2.37 | 694.6 |
 | 100x | O2 | 1779.6 [1128.5, 2561.1] | 4.39 [4.26, 4.53] | 0.73 | 289.0 |
 <!-- table:des_storm_end -->
 
-O0 again has far more unserved energy (39,000 to 94,000 MWh/week) and 137
-to 283 cascade episodes per week. Between the two acting policies, O2
+O0 again has far more unserved energy (40,000 to 93,000 MWh/week) and 137
+to 280 cascade episodes per week. Between the two acting policies, O2
 reduces storm-week EENS relative to O1 by 27.7 MWh/week at 20x, 155.9 at 50x
-and 524.6 at 100x; all three paired bootstrap intervals exclude zero with
+and 524.4 at 100x; all three paired bootstrap intervals exclude zero with
 100 seeds. O2 also reduces cascade episodes from 0.16 to 0.05, 0.64 to 0.16
 and 2.37 to 0.73 per week. Its generation cost is 0.072, 0.195 and 0.386
 million USD/week higher in the 20x, 50x and 100x storms. O1 versus O0 also
@@ -355,10 +355,10 @@ records the time during which any post-contingency flow exceeds `rateB`:
 <!-- table:des_n1 -->
 | Scenario | O0 (h) | O1 (h) | O2 (h) |
 | --- | --- | --- | --- |
-| Ordinary year (per yr) | 3112.2 | 3261.4 | 1.9 |
+| Ordinary year (per yr) | 3168.4 | 3261.4 | 1.9 |
 | Storm 20x (per week) | 37.3 | 55.3 | 0.6 |
-| Storm 50x (per week) | 34.1 | 72.9 | 2.5 |
-| Storm 100x (per week) | 32.6 | 96.4 | 8.1 |
+| Storm 50x (per week) | 35.0 | 72.9 | 2.5 |
+| Storm 100x (per week) | 33.0 | 96.4 | 8.1 |
 <!-- table:des_n1_end -->
 
 O1 ignores N-1 by design and is exposed to an N-1 violation for roughly
@@ -376,15 +376,15 @@ crew-repair case:
 <!-- table:des_overload -->
 | Re-energise setting | Seeds | EENS (MWh/yr) | Cascades (per yr) | Overload trips | Trips to crew |
 | --- | --- | --- | --- | --- | --- |
-| 0.25 h | 4 | 316036.5 [147204.1, 411474.9] | 4512.75 | 7833.25 | 0.00 |
-| 1 h | 4 | 520743.0 [451419.8, 581760.8] | 1937.75 | 3429.75 | 0.00 |
+| 0.25 h | 4 | 314861.5 [147204.1, 411474.9] | 4497.75 | 7789.75 | 0.00 |
+| 1 h | 4 | 519844.7 [450532.7, 579964.3] | 1934.25 | 3421.00 | 0.00 |
 | 4 h | 4 | 825949.7 [387512.9, 1455356.7] | 777.75 | 1484.25 | 0.00 |
-| full repair | 4 | 3059550.5 [2845991.1, 3449074.8] | 266.25 | 366.50 | 366.50 |
+| full repair | 4 | 3059511.1 [2845991.1, 3448969.8] | 266.25 | 366.50 | 366.50 |
 <!-- table:des_overload_end -->
 
 With full crew repair, the four-seed O0 EENS is 3.06 million MWh/yr; with
 quick fixed re-energisation it falls by roughly an order of magnitude, to
-between 0.32 and 0.83 million MWh/yr over 0.25 to 4 h (0.52 million at the
+between 0.31 and 0.83 million MWh/yr over 0.25 to 4 h (0.52 million at the
 1 h base). The O0 number therefore mostly measures this assumption and is
 reported only as a "what if nobody acts" reference, never as a headline.
 In the full-repair case, multi-day transformer repair times dominate the result.
@@ -398,10 +398,10 @@ Varying the ramp assumption on the 50x storm week over 40 seeds:
 | --- | --- | --- | --- | --- |
 | O1 | 0.25 | 1033.7 [376.6, 2119.3] | 3.84 [3.65, 4.07] | 1.07 |
 | O1 | 0.5 | 959.0 [290.7, 1941.1] | 3.84 [3.65, 4.06] | 0.80 |
-| O1 | 1 | 781.0 [125.9, 1881.9] | 3.84 [3.65, 4.08] | 0.65 |
-| O2 | 0.25 | 906.5 [241.5, 1918.3] | 4.04 [3.84, 4.26] | 0.70 |
+| O1 | 1 | 781.0 [122.8, 1776.9] | 3.84 [3.65, 4.06] | 0.65 |
+| O2 | 0.25 | 906.5 [262.7, 1928.7] | 4.04 [3.85, 4.25] | 0.70 |
 | O2 | 0.5 | 787.8 [107.0, 1849.1] | 4.04 [3.84, 4.29] | 0.33 |
-| O2 | 1 | 745.1 [66.5, 1809.5] | 4.04 [3.84, 4.29] | 0.23 |
+| O2 | 1 | 745.1 [80.2, 1752.1] | 4.04 [3.85, 4.26] | 0.23 |
 <!-- table:des_ramp_end -->
 
 Tighter ramps (0.25 per hour) increase EENS and cascade episodes for both
@@ -420,11 +420,11 @@ More line crews reduce queuing, repair time and unserved energy:
 <!-- table:des_crew -->
 | Queue rule | Crews | EENS (MWh/week) | Generation cost (M USD/week) | Max queue | Total wait (h) |
 | --- | --- | --- | --- | --- | --- |
-| fcfs | 1 | 1324.3 [503.0, 2541.7] | 3.91 [3.72, 4.13] | 3.83 | 129.1 |
+| fcfs | 1 | 1322.3 [501.1, 2541.7] | 3.91 [3.72, 4.13] | 3.83 | 129.1 |
 | fcfs | 2 | 959.0 [290.7, 1941.1] | 3.84 [3.65, 4.06] | 1.80 | 26.7 |
 | fcfs | 4 | 888.1 [233.8, 1872.0] | 3.81 [3.63, 4.04] | 1.00 | 0.8 |
-| largest relief | 1 | 1307.2 [498.6, 2516.7] | 3.90 [3.71, 4.12] | 3.77 | 119.8 |
-| largest relief | 2 | 977.9 [309.4, 1967.8] | 3.83 [3.65, 4.06] | 1.82 | 26.9 |
+| largest relief | 1 | 1305.2 [498.5, 2514.8] | 3.90 [3.71, 4.12] | 3.77 | 119.8 |
+| largest relief | 2 | 977.9 [309.3, 2000.3] | 3.83 [3.65, 4.07] | 1.82 | 26.9 |
 | largest relief | 4 | 888.1 [233.8, 1872.0] | 3.81 [3.63, 4.04] | 1.00 | 0.8 |
 <!-- table:des_crew_end -->
 
@@ -458,8 +458,8 @@ because almost all ordinary-year EENS is generation shortage, which N-1
 dispatch does not change.
 
 In storms the trade changes. Each storm week avoided EENS is 27.7, 155.9 and
-524.6 MWh at 20x, 50x and 100x; after subtracting the extra storm generation
-cost, the net saving at a 10,000 USD/MWh VOLL is 0.206, 1.364 and 4.860
+524.4 MWh at 20x, 50x and 100x; after subtracting the extra storm generation
+cost, the net saving at a 10,000 USD/MWh VOLL is 0.206, 1.364 and 4.859
 million USD/week. Dividing the ordinary-year extra cost by that weekly net
 saving gives the number of such storm weeks per year at which N-1 pays for
 itself: 4.49 weeks/yr [2.01, 41.75] at 20x, 0.68 [0.48, 1.12] at 50x and 0.19
