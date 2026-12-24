@@ -1,0 +1,11 @@
+time_bst,event,infeed_change_mw,timeline_basis,eso_model_change_mw,eso_model_time_bst
+16:52:33.490,Phase-to-earth fault on Eaton Socon - Wymondley circuit,0,ESO technical report Table 1,,
+16:52:33.728,Hornsea starts deloading (799 to 62 MW by 16:52:33.835),-737,ESO technical report Tables 1-2,-737,16:52:33.728
+16:52:33,Embedded generation trips on vector-shift protection (estimate),-150,ESO technical report Tables 1-2,-150,16:52:34
+16:52:34,Little Barford steam turbine trips,-244,ESO technical report Tables 1-2,-244,16:52:34
+16:52:34,Embedded generation trips on RoCoF protection (estimate),-350,ESO technical report Tables 1-2,-430,16:52:34
+,Reduction in generator output over 30 seconds (ESO inference),,ESO technical report Appendix I Table 1,-100,16:53:10
+16:53:31,Little Barford GT1A trips,-210,ESO technical report Tables 1-2,-210,16:53:30
+,Net effect of protection operating at 49.0 Hz (ESO inference),,ESO technical report section 4.2.3 and Appendix I,-200,16:53:40
+16:53:49.398,Low frequency demand disconnection at 48.8 Hz (931 MW of demand),931,ESO technical report Table 1,350,16:53:48
+16:53:58,Little Barford GT1B trips,-187,ESO technical report Tables 1-2,-187,16:53:58

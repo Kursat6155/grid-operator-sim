@@ -1,0 +1,12 @@
+run,account,delivery,mae_hz,first_nadir_hz,first_nadir_time_s,minimum_hz,minimum_time_s,time_to_48_8_s,end_hz
+july1_model,calibration,as held,0.0125,49.597,6.5,49.597,6.5,,49.8087
+july1_initial_slope,benchmark,n/a,5.0655,39.4209,85.0,39.4209,85.0,9.59,39.4209
+july1_steady_state_droop,benchmark,n/a,0.0461,49.8087,0.0,49.8087,0.0,,49.8087
+aug9_timeline_as_held,timeline,as held,0.3799,49.4452,11.2,49.4452,11.15,,49.4579
+aug9_timeline_as_delivered,timeline,as delivered,0.2122,49.3177,19.7,49.1721,85.0,,49.1721
+aug9_timeline_delivered_initial_slope,benchmark,n/a,6.6501,35.0087,85.0,35.0087,85.0,6.78,35.0087
+aug9_timeline_delivered_steady_state_droop,benchmark,n/a,0.2252,48.8743,85.0,48.8743,85.0,,48.8743
+aug9_operator_inputs_as_held,operator_inputs,as held,0.28,49.384,14.3,49.2235,85.0,,49.2235
+aug9_operator_inputs_as_delivered,operator_inputs,as delivered,0.0495,49.2295,22.4,48.7996,77.45,77.42,48.9392
+aug9_operator_inputs_delivered_initial_slope,benchmark,n/a,7.0548,34.1992,85.0,34.1992,85.0,6.43,34.1992
+aug9_operator_inputs_delivered_steady_state_droop,benchmark,n/a,0.125,48.6171,85.0,48.6171,85.0,84.32,48.6171

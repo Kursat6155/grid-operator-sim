@@ -1,0 +1,3085 @@
+{
+  "model": {
+    "description": "RTS-24 discrete-event operating simulation",
+    "year_hours": 8736.0,
+    "storm_week_offset_hour": 8400,
+    "storm_week_hours": 168,
+    "storm_multipliers": [
+      20,
+      50,
+      100
+    ],
+    "seed_plan": {
+      "ordinary_years_O1_O2": "1..40",
+      "ordinary_years_O0": "1..8",
+      "storm_weeks_O1_O2": "1..100",
+      "storm_weeks_O0": "1..30",
+      "sensitivity_storm_weeks": "1..40",
+      "overload_reenergise_sensitivity_O0": "seeds 1..4",
+      "adequacy_check_years": "1..300",
+      "max_processes": 4
+    },
+    "actual_seed_counts": {
+      "ordinary_years": {
+        "O0": 8,
+        "O1": 40,
+        "O2": 40
+      },
+      "storm_weeks": {
+        "20": {
+          "O0": 30,
+          "O1": 100,
+          "O2": 100
+        },
+        "50": {
+          "O0": 30,
+          "O1": 100,
+          "O2": 100
+        },
+        "100": {
+          "O0": 30,
+          "O1": 100,
+          "O2": 100
+        }
+      },
+      "ramp_sensitivity": {
+        "O1": {
+          "0.25": 40,
+          "0.5": 40,
+          "1": 40
+        },
+        "O2": {
+          "0.25": 40,
+          "0.5": 40,
+          "1": 40
+        }
+      },
+      "crew_sensitivity": {
+        "fcfs": {
+          "1": 40,
+          "2": 40,
+          "4": 40
+        },
+        "largest_relief": {
+          "1": 40,
+          "2": 40,
+          "4": 40
+        }
+      },
+      "overload_reenergise_sensitivity_O0": {
+        "0.25 h": 4,
+        "1 h": 4,
+        "4 h": 4,
+        "full repair": 4
+      },
+      "adequacy_check_years": 300
+    },
+    "operators": {
+      "O0": "merit-order economic dispatch ignoring line limits; no reaction after trips; what-if-nobody-acts reference",
+      "O1": "linear dispatch within continuous ratings; ramp-limited corrective LP after trips",
+      "O2": "N-1 preventive dispatch with LODF post-contingency limit at long-time emergency rating, soft with a 1,000 USD/MWh slack penalty, plus O1 corrective step and five-minute redispatch"
+    },
+    "ramp_assumption": "0.5 of unit capacity per hour; varied by x0.5 (0.25) and x2 (1.0) on the 50x storm week for O1 and O2",
+    "crew_assumption": "2 line crews, fixed 1.0 h travel per job, FCFS queue in the main runs; 1, 2 and 4 crews and both queue rules varied on the 50x storm week",
+    "repair_duration": "exponential with mean permanent_duration_h from rts_branch_outages.csv; crew repair total outage = queue wait + travel + repair",
+    "overload_reenergise_assumption": "a line tripped by its overload relay is re-energised after a fixed 1.0 h without a crew; sensitivity 0.25 h, 1 h, 4 h and the earlier full crew-repair case on ordinary-year O0 reference runs",
+    "redispatch_assumption": "after a corrective action, a redispatch event every 5 minutes ramps from current output toward the policy's normal target until reached; a flow above rate B is first reduced below rate B within the 60 s timer, then below rate A within the 900 s timer",
+    "value_of_lost_load_usd_per_mwh": 10000.0,
+    "n1_slack_penalty_usd_per_mwh": 1000.0,
+    "bootstrap": {
+      "resamples": 2000,
+      "seed": 20241224,
+      "interval": "percentile 2.5 to 97.5 percent, no clipping at zero"
+    },
+    "generator_lower_bounds": "zero in the operating model because commitment is not represented",
+    "cascade_definition": "one cascade episode is a timestamp at which one or more overloaded branches trip; largest event is the maximum instantaneous load shed observed after any dispatch"
+  },
+  "event_queue_hand_example": {
+    "events_pushed": 5,
+    "order": [
+      {
+        "time_h": 0.25,
+        "priority": 1,
+        "kind": "unit_failure",
+        "payload": {
+          "unit": 3
+        }
+      },
+      {
+        "time_h": 0.25,
+        "priority": 2,
+        "kind": "branch_repair",
+        "payload": {
+          "branch": 7
+        }
+      },
+      {
+        "time_h": 0.5,
+        "priority": 0,
+        "kind": "crew_available",
+        "payload": {
+          "crew": 1
+        }
+      },
+      {
+        "time_h": 1.0,
+        "priority": 0,
+        "kind": "alarm",
+        "payload": {
+          "id": "A"
+        }
+      },
+      {
+        "time_h": 1.0,
+        "priority": 1,
+        "kind": "load_step",
+        "payload": {
+          "hour": 1
+        }
+      }
+    ]
+  },
+  "crew_hand_example": {
+    "config": {
+      "travel_h": 0.5,
+      "n_crews": 1
+    },
+    "jobs": [
+      {
+        "branch": "A",
+        "arrival_h": 0.0,
+        "repair_h": 2.0,
+        "relief": 20.0
+      },
+      {
+        "branch": "B",
+        "arrival_h": 0.5,
+        "repair_h": 1.0,
+        "relief": 80.0
+      },
+      {
+        "branch": "C",
+        "arrival_h": 1.0,
+        "repair_h": 2.0,
+        "relief": 100.0
+      }
+    ],
+    "results": {
+      "fcfs": {
+        "assignments": [
+          {
+            "branch": "A",
+            "job_id": 0,
+            "start_h": 0.0,
+            "completion_h": 2.5,
+            "wait_h": 0.0
+          },
+          {
+            "branch": "B",
+            "job_id": 1,
+            "start_h": 2.5,
+            "completion_h": 4.0,
+            "wait_h": 2.0
+          },
+          {
+            "branch": "C",
+            "job_id": 2,
+            "start_h": 4.0,
+            "completion_h": 6.5,
+            "wait_h": 3.0
+          }
+        ],
+        "stats": {
+          "n_crews": 1,
+          "travel_h": 0.5,
+          "queue_rule": "fcfs",
+          "n_submitted": 3,
+          "n_assigned": 3,
+          "max_queue": 2,
+          "total_wait_h": 5.0,
+          "final_waiting": 0
+        }
+      },
+      "largest_relief": {
+        "assignments": [
+          {
+            "branch": "A",
+            "job_id": 0,
+            "start_h": 0.0,
+            "completion_h": 2.5,
+            "wait_h": 0.0
+          },
+          {
+            "branch": "C",
+            "job_id": 2,
+            "start_h": 2.5,
+            "completion_h": 5.0,
+            "wait_h": 1.5
+          },
+          {
+            "branch": "B",
+            "job_id": 1,
+            "start_h": 5.0,
+            "completion_h": 6.5,
+            "wait_h": 4.5
+          }
+        ],
+        "stats": {
+          "n_crews": 1,
+          "travel_h": 0.5,
+          "queue_rule": "largest_relief",
+          "n_submitted": 3,
+          "n_assigned": 3,
+          "max_queue": 2,
+          "total_wait_h": 6.0,
+          "final_waiting": 0
+        }
+      }
+    }
+  },
+  "redispatch_hand_example": {
+    "config": {
+      "load_mw": 50.0,
+      "rate_a_mw": 47.0,
+      "rate_b_mw": 49.2,
+      "rate_c_mw": 60.0,
+      "ramp_fraction_per_hour": 1.0,
+      "short_timer_s": 60.0,
+      "long_timer_s": 900.0,
+      "redispatch_interval_s": 300.0
+    },
+    "base": {
+      "pg_mw": [
+        50.0,
+        0.0
+      ],
+      "line_flows_mw": [
+        25.0,
+        25.0
+      ],
+      "shed_mw": 0.0
+    },
+    "after_outage_of_line_1": {
+      "flow_mw": 50.0,
+      "timer_s": 60.0,
+      "note": "above rateB and rateA; the shorter 60 s timer applies"
+    },
+    "corrective_step": {
+      "available_time_s": 60.0,
+      "pg_mw": [
+        49.2,
+        0.6666666666666666
+      ],
+      "flow_mw": 49.2,
+      "shed_mw": 0.13333333333333502,
+      "relaxed_to_rate_b": true,
+      "still_above_rate_a": true,
+      "note": "below rateB before the 60 s timer, 0.133 MW shed, still above rateA so the 900 s timer runs"
+    },
+    "redispatch_step": {
+      "elapsed_time_s": 300.0,
+      "pg_mw": [
+        47.0,
+        3.0
+      ],
+      "flow_mw": 47.0,
+      "shed_mw": 0.0,
+      "reached_target": true,
+      "note": "ramp-limited over 300 s from the corrective output; reaches the normal O1 target below rateA and restores the shed load"
+    }
+  },
+  "lodf_validation": {
+    "n_outages": 38,
+    "n_compared": 37,
+    "n_islanding": 1,
+    "max_abs_error_mw": 2.5650592760939617e-12,
+    "note": "Branch 11 (7-8, position 10) is radial and islands bus 7; its LODF denominator is zero and it is reported separately."
+  },
+  "adequacy_check": {
+    "description": "Discrete-event O0 year with branches perfect and line limits off",
+    "years": 300,
+    "seeds": "1..300",
+    "exact": {
+      "lole_hours_per_year": 9.39417548945476,
+      "eens_mwh_per_year": 1176.2984600448185
+    },
+    "des": {
+      "eens_mwh_per_year": {
+        "n": 300,
+        "mean": 1204.8572752440907,
+        "std": 3084.33228451828,
+        "ci_low": 883.0635131805323,
+        "ci_high": 1562.5662071086558,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "loss_of_load_hours_per_year": {
+        "n": 300,
+        "mean": 8.549157131294418,
+        "std": 15.252969767315028,
+        "ci_low": 6.9286444248915515,
+        "ci_high": 10.314474418002916,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      }
+    },
+    "ci_contains_exact": true,
+    "difference_from_exact_mwh": 28.558815199272203
+  },
+  "ordinary": {
+    "metrics": [
+      "eens_mwh",
+      "generation_cost_usd",
+      "n_cascades",
+      "largest_event_shed_mw",
+      "n1_unmet_hours",
+      "n_overload_trips"
+    ],
+    "seed_counts": {
+      "O0": 8,
+      "O1": 40,
+      "O2": 40
+    },
+    "by_operator": {
+      "O0": {
+        "eens_mwh": {
+          "n": 8,
+          "mean": 564300.2386685169,
+          "std": 390766.9960980408,
+          "ci_low": 350104.5565213492,
+          "ci_high": 850059.5204474262,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 8,
+          "mean": 116388277.60306287,
+          "std": 6608606.871744524,
+          "ci_low": 112361656.21678676,
+          "ci_high": 121016161.97646809,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 8,
+          "mean": 2112.375,
+          "std": 1375.8653316056357,
+          "ci_low": 1345.875,
+          "ci_high": 3092.7999999999975,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 8,
+          "mean": 1215.3341408858446,
+          "std": 194.84955560554118,
+          "ci_low": 1087.1275201159924,
+          "ci_high": 1331.4479951468988,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n1_unmet_hours": {
+          "n": 8,
+          "mean": 3112.164460700563,
+          "std": 264.03928630490145,
+          "ci_low": 2946.0523307050344,
+          "ci_high": 3286.1694168967106,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_overload_trips": {
+          "n": 8,
+          "mean": 3836.125,
+          "std": 2929.1094423049476,
+          "ci_low": 2246.125,
+          "ci_high": 5957.587499999995,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      "O1": {
+        "eens_mwh": {
+          "n": 40,
+          "mean": 1807.200715516512,
+          "std": 3441.409915092444,
+          "ci_low": 869.5489235580076,
+          "ci_high": 2958.0663479576638,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 121364423.93711567,
+          "std": 4802982.907780706,
+          "ci_low": 119931801.37345909,
+          "ci_high": 122754074.85985006,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.125,
+          "std": 0.40430377003131995,
+          "ci_low": 0.025,
+          "ci_high": 0.275,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 165.7097320278226,
+          "std": 215.34405588409447,
+          "ci_low": 103.92927301000039,
+          "ci_high": 234.03140266288023,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n1_unmet_hours": {
+          "n": 40,
+          "mean": 3261.4392110156286,
+          "std": 297.67474550881985,
+          "ci_low": 3172.236486101817,
+          "ci_high": 3350.1984662830437,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_overload_trips": {
+          "n": 40,
+          "mean": 0.15,
+          "std": 0.5334935656738371,
+          "ci_low": 0.025,
+          "ci_high": 0.3256249999999966,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      "O2": {
+        "eens_mwh": {
+          "n": 40,
+          "mean": 1798.4788469677235,
+          "std": 3436.8666142411844,
+          "ci_low": 861.0840609437762,
+          "ci_high": 2949.41751543529,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 122287598.96834424,
+          "std": 4748517.930881993,
+          "ci_low": 120888269.35391565,
+          "ci_high": 123668851.96859345,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.075,
+          "std": 0.2667467828369185,
+          "ci_low": 0.0,
+          "ci_high": 0.175,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 146.79051750000016,
+          "std": 171.27152527300169,
+          "ci_low": 97.01150712500004,
+          "ci_high": 202.3305061250001,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n1_unmet_hours": {
+          "n": 40,
+          "mean": 1.9038128891256747,
+          "std": 1.5829062112040244,
+          "ci_low": 1.4801477394733034,
+          "ci_high": 2.425509792309698,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_overload_trips": {
+          "n": 40,
+          "mean": 0.075,
+          "std": 0.2667467828369185,
+          "ci_low": 0.0,
+          "ci_high": 0.175,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      }
+    },
+    "paired_differences": {
+      "O1-O0": {
+        "eens_mwh": {
+          "n": 8,
+          "mean": -561845.5443881941,
+          "std": 388976.85719797947,
+          "ci_low": -845227.7734798014,
+          "ci_high": -349388.20234515273,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 8,
+          "mean": 5905040.992421484,
+          "std": 1756614.7023209196,
+          "ci_low": 4839320.900885627,
+          "ci_high": 7047064.059200771,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 8,
+          "mean": -2112.375,
+          "std": 1375.8653316056357,
+          "ci_low": -3092.8,
+          "ci_high": -1345.8750000000007,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 8,
+          "mean": -1037.727678385844,
+          "std": 211.09719222796818,
+          "ci_low": -1167.3780943117983,
+          "ci_high": -900.015592791594,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n1_unmet_hours": {
+          "n": 8,
+          "mean": 295.41325675714353,
+          "std": 240.06308291516535,
+          "ci_low": 168.15935272468866,
+          "ci_high": 468.7415973673439,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_overload_trips": {
+          "n": 8,
+          "mean": -3836.125,
+          "std": 2929.1094423049476,
+          "ci_low": -5957.5875,
+          "ci_high": -2246.125,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      "O2-O0": {
+        "eens_mwh": {
+          "n": 8,
+          "mean": -561845.5443881941,
+          "std": 388976.8571979795,
+          "ci_low": -845227.7734798015,
+          "ci_high": -349388.20234515273,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 8,
+          "mean": 6834925.935345439,
+          "std": 1783106.025609791,
+          "ci_low": 5744048.488857995,
+          "ci_high": 8010797.117310264,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 8,
+          "mean": -2112.375,
+          "std": 1375.8653316056357,
+          "ci_low": -3092.8,
+          "ci_high": -1345.8750000000007,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 8,
+          "mean": -1037.7276783858442,
+          "std": 211.09719222796826,
+          "ci_low": -1167.3780943117986,
+          "ci_high": -900.0155927915941,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n1_unmet_hours": {
+          "n": 8,
+          "mean": -3110.786087597944,
+          "std": 264.2056534702657,
+          "ci_low": -3284.9452477889354,
+          "ci_high": -2944.5744405867927,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_overload_trips": {
+          "n": 8,
+          "mean": -3836.125,
+          "std": 2929.1094423049476,
+          "ci_low": -5957.5875,
+          "ci_high": -2246.125,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      "O2-O1": {
+        "eens_mwh": {
+          "n": 40,
+          "mean": -8.721868548788667,
+          "std": 48.694455550961706,
+          "ci_low": -24.847536844660212,
+          "ci_high": -0.2806792270755605,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 923175.0312285933,
+          "std": 194036.55514742614,
+          "ci_low": 868149.7950061049,
+          "ci_high": 982396.4981674332,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": -0.05,
+          "std": 0.31622776601683794,
+          "ci_low": -0.15,
+          "ci_high": 0.0,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": -18.919214527822454,
+          "std": 107.53224496140669,
+          "ci_low": -54.29472222346666,
+          "ci_high": -0.5607705800001922,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n1_unmet_hours": {
+          "n": 40,
+          "mean": -3259.5353981265034,
+          "std": 297.20125650546123,
+          "ci_low": -3348.318827281538,
+          "ci_high": -3170.463922537673,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_overload_trips": {
+          "n": 40,
+          "mean": -0.075,
+          "std": 0.4743416490252569,
+          "ci_low": -0.225,
+          "ci_high": 0.0,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      }
+    }
+  },
+  "ordinary_eens_decomposition": {
+    "description": "Ordinary-year EENS split into generation shortage (same seed with branches perfect and line limits off) and network-related residual",
+    "operator_results": {
+      "O1": {
+        "n": 40,
+        "total_eens_mwh_per_year": {
+          "n": 40,
+          "mean": 1807.200715516512,
+          "std": 3441.409915092444,
+          "ci_low": 869.5489235580076,
+          "ci_high": 2958.0663479576638,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_shortage_mwh_per_year": {
+          "n": 40,
+          "mean": 1650.8259197667078,
+          "std": 3308.106281519404,
+          "ci_low": 754.3024827868536,
+          "ci_high": 2753.112865849207,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "network_related_mwh_per_year": {
+          "n": 40,
+          "mean": 156.3747957498043,
+          "std": 249.3259262777379,
+          "ci_low": 88.42206559474042,
+          "ci_high": 235.99051110484763,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      "O2": {
+        "n": 40,
+        "total_eens_mwh_per_year": {
+          "n": 40,
+          "mean": 1798.4788469677235,
+          "std": 3436.8666142411844,
+          "ci_low": 861.0840609437762,
+          "ci_high": 2949.41751543529,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_shortage_mwh_per_year": {
+          "n": 40,
+          "mean": 1650.8259197667078,
+          "std": 3308.106281519404,
+          "ci_low": 754.3024827868536,
+          "ci_high": 2753.112865849207,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "network_related_mwh_per_year": {
+          "n": 40,
+          "mean": 147.65292720101564,
+          "std": 240.78268302901137,
+          "ci_low": 84.10839147691259,
+          "ci_high": 227.41688094985716,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      }
+    },
+    "o0_reference": {
+      "n": 8,
+      "total_eens_mwh_per_year": {
+        "n": 8,
+        "mean": 564300.2386685169,
+        "std": 390766.9960980408,
+        "ci_low": 350104.5565213492,
+        "ci_high": 850059.5204474262,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "generation_shortage_mwh_per_year": {
+        "n": 8,
+        "mean": 2226.172122944564,
+        "std": 2965.2435960699627,
+        "ci_low": 521.7328889337581,
+        "ci_high": 4277.431332971684,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "network_related_mwh_per_year": {
+        "n": 8,
+        "mean": 562074.0665455722,
+        "std": 388994.2470984866,
+        "ci_low": 349570.79254418524,
+        "ci_high": 845543.8074640157,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      }
+    }
+  },
+  "overload_reenergise_sensitivity": [
+    {
+      "label": "0.25 h",
+      "overload_reenergise_h": 0.25,
+      "n": 4,
+      "eens_mwh": {
+        "n": 4,
+        "mean": 316036.5108370732,
+        "std": 167386.05416158985,
+        "ci_low": 147204.11955731627,
+        "ci_high": 411474.87886039587,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "generation_cost_usd": {
+        "n": 4,
+        "mean": 116920837.00428817,
+        "std": 4578955.858281348,
+        "ci_low": 114188244.76781124,
+        "ci_high": 121497309.29496738,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_cascades": {
+        "n": 4,
+        "mean": 4512.75,
+        "std": 2374.1981628892454,
+        "ci_low": 2207.25,
+        "ci_high": 6040.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_trips": {
+        "n": 4,
+        "mean": 7833.25,
+        "std": 4347.784522029582,
+        "ci_low": 3793.25,
+        "ci_high": 10805.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_reenergised": {
+        "n": 4,
+        "mean": 7831.5,
+        "std": 4345.89925485317,
+        "ci_low": 3793.25,
+        "ci_high": 10801.5,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_to_crew": {
+        "n": 4,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      }
+    },
+    {
+      "label": "1 h",
+      "overload_reenergise_h": 1.0,
+      "n": 4,
+      "eens_mwh": {
+        "n": 4,
+        "mean": 520742.9719991013,
+        "std": 81619.79099911268,
+        "ci_low": 451419.7814181037,
+        "ci_high": 581760.8354312242,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "generation_cost_usd": {
+        "n": 4,
+        "mean": 114886457.34497975,
+        "std": 4382577.113158788,
+        "ci_low": 112202577.56975912,
+        "ci_high": 119243718.41624334,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_cascades": {
+        "n": 4,
+        "mean": 1937.75,
+        "std": 399.1677800958723,
+        "ci_low": 1574.25,
+        "ci_high": 2218.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_trips": {
+        "n": 4,
+        "mean": 3429.75,
+        "std": 864.2269667164986,
+        "ci_low": 2579.5,
+        "ci_high": 3978.25,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_reenergised": {
+        "n": 4,
+        "mean": 3428.0,
+        "std": 862.4442010936128,
+        "ci_low": 2579.5,
+        "ci_high": 3973.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_to_crew": {
+        "n": 4,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      }
+    },
+    {
+      "label": "4 h",
+      "overload_reenergise_h": 4.0,
+      "n": 4,
+      "eens_mwh": {
+        "n": 4,
+        "mean": 825949.7028040895,
+        "std": 611064.9884934451,
+        "ci_low": 387512.9414071053,
+        "ci_high": 1455356.7433639676,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "generation_cost_usd": {
+        "n": 4,
+        "mean": 112907768.37362525,
+        "std": 5301357.294581847,
+        "ci_low": 108643603.68812934,
+        "ci_high": 117957649.85693508,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_cascades": {
+        "n": 4,
+        "mean": 777.75,
+        "std": 545.2273990425157,
+        "ci_low": 379.25,
+        "ci_high": 1334.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_trips": {
+        "n": 4,
+        "mean": 1484.25,
+        "std": 1212.4983505143418,
+        "ci_low": 661.5,
+        "ci_high": 2733.75,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_reenergised": {
+        "n": 4,
+        "mean": 1482.0,
+        "std": 1209.3185408871118,
+        "ci_low": 661.25,
+        "ci_high": 2728.25,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_to_crew": {
+        "n": 4,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      }
+    },
+    {
+      "label": "full repair",
+      "overload_reenergise_h": null,
+      "n": 4,
+      "eens_mwh": {
+        "n": 4,
+        "mean": 3059550.5094039943,
+        "std": 388366.5189153018,
+        "ci_low": 2845991.102343716,
+        "ci_high": 3449074.81389369,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "generation_cost_usd": {
+        "n": 4,
+        "mean": 100007849.75657858,
+        "std": 4443682.178623625,
+        "ci_low": 96547335.03457102,
+        "ci_high": 103538864.59657922,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_cascades": {
+        "n": 4,
+        "mean": 266.25,
+        "std": 29.970819141291418,
+        "ci_low": 242.5,
+        "ci_high": 290.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_trips": {
+        "n": 4,
+        "mean": 366.5,
+        "std": 30.027764929589193,
+        "ci_low": 338.0,
+        "ci_high": 392.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_reenergised": {
+        "n": 4,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "n_overload_to_crew": {
+        "n": 4,
+        "mean": 366.5,
+        "std": 30.027764929589193,
+        "ci_low": 338.0,
+        "ci_high": 392.0,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      }
+    }
+  ],
+  "storm": {
+    "20": {
+      "metrics": [
+        "eens_mwh",
+        "generation_cost_usd",
+        "n_cascades",
+        "largest_event_shed_mw",
+        "n1_unmet_hours",
+        "n_overload_trips"
+      ],
+      "seed_counts": {
+        "O0": 30,
+        "O1": 100,
+        "O2": 100
+      },
+      "by_operator": {
+        "O0": {
+          "eens_mwh": {
+            "n": 30,
+            "mean": 39437.22779802746,
+            "std": 34671.04003597779,
+            "ci_low": 27877.95449331061,
+            "ci_high": 51655.96108212149,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 30,
+            "mean": 3431182.910151109,
+            "std": 760372.1390811562,
+            "ci_low": 3191581.7675478654,
+            "ci_high": 3703614.8272596076,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 30,
+            "mean": 136.56666666666666,
+            "std": 118.69511314733,
+            "ci_low": 96.73,
+            "ci_high": 179.3116666666666,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 30,
+            "mean": 794.0733228907897,
+            "std": 484.0816901314925,
+            "ci_low": 621.6599295911019,
+            "ci_high": 958.9143399647876,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 30,
+            "mean": 37.31313156829732,
+            "std": 18.673470736038603,
+            "ci_low": 30.96748697916862,
+            "ci_high": 43.87060748415675,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 30,
+            "mean": 247.6,
+            "std": 242.404563516847,
+            "ci_low": 165.9275,
+            "ci_high": 332.9675,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O1": {
+          "eens_mwh": {
+            "n": 100,
+            "mean": 374.59364720401607,
+            "std": 1869.970913650339,
+            "ci_low": 101.50637386922361,
+            "ci_high": 793.2836862103072,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 100,
+            "mean": 3841309.6088428176,
+            "std": 665655.247962431,
+            "ci_low": 3717063.2145236647,
+            "ci_high": 3979511.5184532586,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 100,
+            "mean": 0.16,
+            "std": 0.5453198486885815,
+            "ci_low": 0.06,
+            "ci_high": 0.28,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 100,
+            "mean": 95.60986463948183,
+            "std": 241.3748361660036,
+            "ci_low": 51.473513938516646,
+            "ci_high": 145.94205224264817,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 100,
+            "mean": 55.28216031621344,
+            "std": 21.260736541609255,
+            "ci_low": 51.04582541964611,
+            "ci_high": 59.47917687243668,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 100,
+            "mean": 0.24,
+            "std": 0.9002805398902336,
+            "ci_low": 0.08975000000000001,
+            "ci_high": 0.43,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O2": {
+          "eens_mwh": {
+            "n": 100,
+            "mean": 346.8442553468033,
+            "std": 1871.0784394421726,
+            "ci_low": 76.43387879000167,
+            "ci_high": 759.2740917645297,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 100,
+            "mean": 3913245.1752237035,
+            "std": 658501.2811866202,
+            "ci_low": 3791789.691083157,
+            "ci_high": 4047023.6781055075,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 100,
+            "mean": 0.05,
+            "std": 0.2972941950052816,
+            "ci_low": 0.0,
+            "ci_high": 0.11,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 100,
+            "mean": 38.52178125904726,
+            "std": 105.94294024990364,
+            "ci_low": 20.032169082631718,
+            "ci_high": 60.57285781516169,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 100,
+            "mean": 0.648834314015098,
+            "std": 0.5666621871778338,
+            "ci_low": 0.5440553753892612,
+            "ci_high": 0.7584609927628269,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 100,
+            "mean": 0.05,
+            "std": 0.2972941950052816,
+            "ci_low": 0.0,
+            "ci_high": 0.11,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        }
+      },
+      "paired_differences": {
+        "O1-O0": {
+          "eens_mwh": {
+            "n": 30,
+            "mean": -38495.77885876852,
+            "std": 35098.39228407534,
+            "ci_low": -51087.896751224886,
+            "ci_high": -26754.404878379086,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 30,
+            "mean": 412580.076756457,
+            "std": 208358.67405790612,
+            "ci_low": 341124.98464488646,
+            "ci_high": 488617.70206544193,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 30,
+            "mean": -136.33333333333334,
+            "std": 118.6127670436329,
+            "ci_low": -179.14166666666665,
+            "ci_high": -96.39750000000002,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 30,
+            "mean": -674.0141407450881,
+            "std": 502.00465147316476,
+            "ci_low": -856.2383543556188,
+            "ci_high": -500.1155268560569,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 30,
+            "mean": 19.383144506678484,
+            "std": 20.584326864052585,
+            "ci_low": 12.53263532275501,
+            "ci_high": 26.60850566511738,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 30,
+            "mean": -247.23333333333332,
+            "std": 242.25459439553902,
+            "ci_low": -332.50166666666667,
+            "ci_high": -165.52166666666673,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O2-O0": {
+          "eens_mwh": {
+            "n": 30,
+            "mean": -38538.781716060905,
+            "std": 35121.171771273504,
+            "ci_low": -51146.30704186068,
+            "ci_high": -26755.924238120086,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 30,
+            "mean": 485295.0131117235,
+            "std": 232625.93799455467,
+            "ci_low": 404369.22463341645,
+            "ci_high": 567075.3388788486,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 30,
+            "mean": -136.53333333333333,
+            "std": 118.72620874801889,
+            "ci_low": -179.31166666666667,
+            "ci_high": -96.69583333333335,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 30,
+            "mean": -750.1825166942536,
+            "std": 509.27666584075763,
+            "ci_low": -927.7640291599778,
+            "ci_high": -567.0275939545735,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 30,
+            "mean": -36.6100613014685,
+            "std": 18.799022511727532,
+            "ci_low": -43.20434626013426,
+            "ci_high": -30.231953613357867,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 30,
+            "mean": -247.56666666666666,
+            "std": 242.43558452438077,
+            "ci_low": -332.96666666666664,
+            "ci_high": -165.82833333333338,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O2-O1": {
+          "eens_mwh": {
+            "n": 100,
+            "mean": -27.749391857212697,
+            "std": 118.306008008698,
+            "ci_low": -53.41851191164403,
+            "ci_high": -7.695591843538224,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 100,
+            "mean": 71935.56638088528,
+            "std": 71965.32203706038,
+            "ci_low": 58347.168098715156,
+            "ci_high": 86552.22577504095,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 100,
+            "mean": -0.11,
+            "std": 0.5103969538555756,
+            "ci_low": -0.22,
+            "ci_high": -0.02,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 100,
+            "mean": -57.088083380434554,
+            "std": 214.30963666017954,
+            "ci_low": -104.02819286325295,
+            "ci_high": -19.80456371576021,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 100,
+            "mean": -54.633326002198345,
+            "std": 20.981512636793877,
+            "ci_low": -58.78020387446371,
+            "ci_high": -50.45670721007763,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 100,
+            "mean": -0.19,
+            "std": 0.8841477092189811,
+            "ci_low": -0.38,
+            "ci_high": -0.04,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        }
+      }
+    },
+    "50": {
+      "metrics": [
+        "eens_mwh",
+        "generation_cost_usd",
+        "n_cascades",
+        "largest_event_shed_mw",
+        "n1_unmet_hours",
+        "n_overload_trips"
+      ],
+      "seed_counts": {
+        "O0": 30,
+        "O1": 100,
+        "O2": 100
+      },
+      "by_operator": {
+        "O0": {
+          "eens_mwh": {
+            "n": 30,
+            "mean": 66150.37673327685,
+            "std": 37609.94421488598,
+            "ci_low": 52747.929998489424,
+            "ci_high": 78774.84041677623,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 30,
+            "mean": 3287205.653028522,
+            "std": 802364.2967888876,
+            "ci_low": 3021110.411512111,
+            "ci_high": 3570203.0721869385,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 30,
+            "mean": 220.73333333333332,
+            "std": 122.8677262787895,
+            "ci_low": 175.36583333333334,
+            "ci_high": 263.96916666666664,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 30,
+            "mean": 1132.6749017893164,
+            "std": 387.74562058464636,
+            "ci_low": 989.668636372617,
+            "ci_high": 1255.076693301351,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 30,
+            "mean": 34.08695388435896,
+            "std": 16.198716122258197,
+            "ci_low": 28.46312277557196,
+            "ci_high": 39.88175876145684,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 30,
+            "mean": 419.6666666666667,
+            "std": 256.5900169172783,
+            "ci_low": 326.69166666666666,
+            "ci_high": 509.6358333333333,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O1": {
+          "eens_mwh": {
+            "n": 100,
+            "mean": 649.6601425899923,
+            "std": 1917.865536350494,
+            "ci_low": 359.8737371744876,
+            "ci_high": 1073.0374128024503,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 100,
+            "mean": 3866965.1417177413,
+            "std": 666478.3415017665,
+            "ci_low": 3744166.0718677337,
+            "ci_high": 4007254.0233016387,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 100,
+            "mean": 0.64,
+            "std": 0.9158536339327799,
+            "ci_low": 0.47,
+            "ci_high": 0.82,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 100,
+            "mean": 349.9850006168046,
+            "std": 413.4293935997359,
+            "ci_low": 267.85668655226294,
+            "ci_high": 430.07326558501154,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 100,
+            "mean": 72.94907200212995,
+            "std": 28.508164145662107,
+            "ci_low": 67.31145456773758,
+            "ci_high": 78.63013075558293,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 100,
+            "mean": 1.23,
+            "std": 1.8848411770295828,
+            "ci_low": 0.87,
+            "ci_high": 1.59,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O2": {
+          "eens_mwh": {
+            "n": 100,
+            "mean": 493.7798535381558,
+            "std": 1926.622433035488,
+            "ci_low": 209.26558109810844,
+            "ci_high": 942.0253653212865,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 100,
+            "mean": 4062099.4102514777,
+            "std": 654370.7176652423,
+            "ci_low": 3935765.9343295633,
+            "ci_high": 4192680.7067645406,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 100,
+            "mean": 0.16,
+            "std": 0.5069217858503391,
+            "ci_low": 0.07,
+            "ci_high": 0.26,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 100,
+            "mean": 95.72983150579708,
+            "std": 185.32536115067978,
+            "ci_low": 60.77993336332784,
+            "ci_high": 131.0297739651685,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 100,
+            "mean": 2.5167254325796105,
+            "std": 2.69085057219282,
+            "ci_low": 2.0380228275248315,
+            "ci_high": 3.07681920420571,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 100,
+            "mean": 0.19,
+            "std": 0.720479638220893,
+            "ci_low": 0.07,
+            "ci_high": 0.34,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        }
+      },
+      "paired_differences": {
+        "O1-O0": {
+          "eens_mwh": {
+            "n": 30,
+            "mean": -64964.139645805284,
+            "std": 38240.88062005198,
+            "ci_low": -77842.49289667564,
+            "ci_high": -51390.814646830266,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 30,
+            "mean": 588879.0078886099,
+            "std": 242389.39921087553,
+            "ci_low": 501715.11002614355,
+            "ci_high": 676224.46950111,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 30,
+            "mean": -220.0,
+            "std": 122.50348341282326,
+            "ci_low": -263.00166666666667,
+            "ci_high": -174.69916666666666,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 30,
+            "mean": -753.1695267206761,
+            "std": 429.56226438624134,
+            "ci_low": -896.026650578348,
+            "ci_high": -600.7219701216096,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 30,
+            "mean": 39.3999895033678,
+            "std": 30.23248752263769,
+            "ci_low": 29.085017808898588,
+            "ci_high": 50.86005617730453,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 30,
+            "mean": -418.26666666666665,
+            "std": 255.845175883753,
+            "ci_low": -508.01,
+            "ci_high": -325.39916666666664,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O2-O0": {
+          "eens_mwh": {
+            "n": 30,
+            "mean": -65122.071356545894,
+            "std": 38309.75786125791,
+            "ci_low": -78032.06248257641,
+            "ci_high": -51484.098665196776,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 30,
+            "mean": 774166.3202369362,
+            "std": 402527.32862571935,
+            "ci_low": 641060.7041984864,
+            "ci_high": 925332.6118319033,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 30,
+            "mean": -220.43333333333334,
+            "std": 122.78315152678961,
+            "ci_low": -263.7008333333333,
+            "ci_high": -175.09833333333333,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 30,
+            "mean": -974.2629351228649,
+            "std": 418.926729269658,
+            "ci_low": -1120.6874076244658,
+            "ci_high": -819.8073459719494,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 30,
+            "mean": -30.97581235157169,
+            "std": 16.568514049999987,
+            "ci_low": -36.74970413796552,
+            "ci_high": -25.2392293567899,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 30,
+            "mean": -419.26666666666665,
+            "std": 256.5136190957689,
+            "ci_low": -509.14416666666665,
+            "ci_high": -326.065,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O2-O1": {
+          "eens_mwh": {
+            "n": 100,
+            "mean": -155.88028905183666,
+            "std": 281.7567399841818,
+            "ci_low": -212.9784398004868,
+            "ci_high": -102.64656806185586,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 100,
+            "mean": 195134.2685337365,
+            "std": 176081.59677247977,
+            "ci_low": 162586.82443537313,
+            "ci_high": 230329.98418496127,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 100,
+            "mean": -0.48,
+            "std": 0.9372213390570224,
+            "ci_low": -0.66025,
+            "ci_high": -0.3,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 100,
+            "mean": -254.25516911100758,
+            "std": 398.64460434918595,
+            "ci_low": -331.68465836563666,
+            "ci_high": -181.34403850086971,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 100,
+            "mean": -70.43234656955035,
+            "std": 27.52658595100242,
+            "ci_low": -75.84860589555296,
+            "ci_high": -65.04240925494193,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 100,
+            "mean": -1.04,
+            "std": 1.8527620658701087,
+            "ci_low": -1.4,
+            "ci_high": -0.69,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        }
+      }
+    },
+    "100": {
+      "metrics": [
+        "eens_mwh",
+        "generation_cost_usd",
+        "n_cascades",
+        "largest_event_shed_mw",
+        "n1_unmet_hours",
+        "n_overload_trips"
+      ],
+      "seed_counts": {
+        "O0": 30,
+        "O1": 100,
+        "O2": 100
+      },
+      "by_operator": {
+        "O0": {
+          "eens_mwh": {
+            "n": 30,
+            "mean": 93935.10020020578,
+            "std": 34876.209266284975,
+            "ci_low": 81044.54281717395,
+            "ci_high": 105252.09986697577,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 30,
+            "mean": 3089054.739780278,
+            "std": 826116.8007542718,
+            "ci_low": 2815550.3746570116,
+            "ci_high": 3386646.952010026,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 30,
+            "mean": 282.56666666666666,
+            "std": 104.64939274691875,
+            "ci_low": 244.86416666666668,
+            "ci_high": 319.9683333333333,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 30,
+            "mean": 1340.146240629529,
+            "std": 293.3835671789367,
+            "ci_low": 1231.2719437984595,
+            "ci_high": 1434.3782740293589,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 30,
+            "mean": 32.60640591367584,
+            "std": 16.509762720578923,
+            "ci_low": 26.884573524522814,
+            "ci_high": 38.72766785488608,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 30,
+            "mean": 558.3333333333334,
+            "std": 226.11064324464198,
+            "ci_low": 474.69666666666666,
+            "ci_high": 637.7075,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O1": {
+          "eens_mwh": {
+            "n": 100,
+            "mean": 2304.115770616642,
+            "std": 3846.298891148225,
+            "ci_low": 1657.3975859279321,
+            "ci_high": 3107.9632357400396,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 100,
+            "mean": 4008602.453194098,
+            "std": 688500.5645611469,
+            "ci_low": 3884178.9398503797,
+            "ci_high": 4143265.699474718,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 100,
+            "mean": 2.37,
+            "std": 2.3853720883753127,
+            "ci_low": 1.9097499999999998,
+            "ci_high": 2.85,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 100,
+            "mean": 694.6399191854824,
+            "std": 416.05251721899725,
+            "ci_low": 610.2345833489555,
+            "ci_high": 777.7593141331467,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 100,
+            "mean": 96.4160706625756,
+            "std": 29.927868545093446,
+            "ci_low": 90.5651648341689,
+            "ci_high": 102.35720742316413,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 100,
+            "mean": 4.09,
+            "std": 4.318377454366841,
+            "ci_low": 3.24,
+            "ci_high": 4.9602499999999985,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O2": {
+          "eens_mwh": {
+            "n": 100,
+            "mean": 1779.560971908507,
+            "std": 3757.9252051097137,
+            "ci_low": 1128.4534355879664,
+            "ci_high": 2561.147842249601,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 100,
+            "mean": 4394107.209199296,
+            "std": 701671.4293393288,
+            "ci_low": 4257745.911772941,
+            "ci_high": 4533450.020750058,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 100,
+            "mean": 0.73,
+            "std": 1.2214827882619557,
+            "ci_low": 0.51,
+            "ci_high": 0.98,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 100,
+            "mean": 288.9948676075404,
+            "std": 279.842150370312,
+            "ci_low": 235.49078386043254,
+            "ci_high": 346.4817347932379,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 100,
+            "mean": 8.08030460000149,
+            "std": 8.169112462599,
+            "ci_low": 6.547870111945638,
+            "ci_high": 9.763908208131749,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 100,
+            "mean": 0.87,
+            "std": 1.5417096636100738,
+            "ci_low": 0.59,
+            "ci_high": 1.1802499999999985,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        }
+      },
+      "paired_differences": {
+        "O1-O0": {
+          "eens_mwh": {
+            "n": 30,
+            "mean": -91656.25881067681,
+            "std": 36171.468988927896,
+            "ci_low": -103750.70229134688,
+            "ci_high": -78602.69323035437,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 30,
+            "mean": 950818.8183012798,
+            "std": 481731.1248634033,
+            "ci_low": 807320.2081558531,
+            "ci_high": 1140133.904937324,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 30,
+            "mean": -280.8333333333333,
+            "std": 103.89685977576208,
+            "ci_low": -318.2675,
+            "ci_high": -243.465,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 30,
+            "mean": -642.715542351035,
+            "std": 416.01976103320925,
+            "ci_low": -792.3005942111541,
+            "ci_high": -498.7741468183451,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 30,
+            "mean": 62.20144998940911,
+            "std": 29.490242018315133,
+            "ci_low": 51.78139425619287,
+            "ci_high": 72.75174853622858,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 30,
+            "mean": -555.5333333333333,
+            "std": 224.7617486988409,
+            "ci_low": -634.4158333333334,
+            "ci_high": -471.9975,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O2-O0": {
+          "eens_mwh": {
+            "n": 30,
+            "mean": -92105.2576905073,
+            "std": 36462.48229125907,
+            "ci_low": -104348.20604948873,
+            "ci_high": -78870.91307548234,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 30,
+            "mean": 1298738.460117569,
+            "std": 577390.045928762,
+            "ci_low": 1118401.0637397312,
+            "ci_high": 1518912.1472445976,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 30,
+            "mean": -282.3333333333333,
+            "std": 104.64235752555342,
+            "ci_low": -319.70416666666665,
+            "ci_high": -244.66250000000002,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 30,
+            "mean": -1141.3604848802615,
+            "std": 363.3556061335709,
+            "ci_low": -1262.0723025813088,
+            "ci_high": -1007.1297536245113,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 30,
+            "mean": -24.009642072773133,
+            "std": 18.300837700195412,
+            "ci_low": -30.52241291034598,
+            "ci_high": -17.59732497862033,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 30,
+            "mean": -558.0333333333333,
+            "std": 226.0920598787801,
+            "ci_low": -637.535,
+            "ci_high": -474.1666666666667,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        },
+        "O2-O1": {
+          "eens_mwh": {
+            "n": 100,
+            "mean": -524.5547987081351,
+            "std": 604.7877239284898,
+            "ci_low": -645.9906076904542,
+            "ci_high": -410.39865928468714,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "generation_cost_usd": {
+            "n": 100,
+            "mean": 385504.75600519846,
+            "std": 238671.19512702976,
+            "ci_low": 343166.8709398002,
+            "ci_high": 431544.16945141705,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_cascades": {
+            "n": 100,
+            "mean": -1.64,
+            "std": 2.0126870325286768,
+            "ci_low": -2.06,
+            "ci_high": -1.26,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "largest_event_shed_mw": {
+            "n": 100,
+            "mean": -405.645051577942,
+            "std": 398.07643847946656,
+            "ci_low": -483.1338986646801,
+            "ci_high": -327.38523714736414,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n1_unmet_hours": {
+            "n": 100,
+            "mean": -88.33576606257411,
+            "std": 27.440903758063016,
+            "ci_low": -93.99062348160003,
+            "ci_high": -83.04790984480518,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          },
+          "n_overload_trips": {
+            "n": 100,
+            "mean": -3.22,
+            "std": 3.7808128034254027,
+            "ci_low": -4.0,
+            "ci_high": -2.4897500000000017,
+            "ci_level": 0.95,
+            "ci_method": "bootstrap percentile",
+            "bootstrap_resamples": 2000
+          }
+        }
+      }
+    }
+  },
+  "ramp_sensitivity": {
+    "storm_50": [
+      {
+        "operator": "O1",
+        "ramp_fraction_per_hour": 0.25,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 1033.7213527414635,
+          "std": 2935.8784771904775,
+          "ci_low": 376.55132052277565,
+          "ci_high": 2119.3355665435924,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 3836051.4551221193,
+          "std": 698885.4667504221,
+          "ci_low": 3650529.6909149815,
+          "ci_high": 4074145.1351296618,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 1.075,
+          "std": 1.3085027654458692,
+          "ci_low": 0.7,
+          "ci_high": 1.5,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 478.2327502111881,
+          "std": 446.00325241357905,
+          "ci_low": 350.38321620601226,
+          "ci_high": 612.2930054571187,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "operator": "O1",
+        "ramp_fraction_per_hour": 0.5,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 958.9783002109282,
+          "std": 2938.5870679762447,
+          "ci_low": 290.7481651206592,
+          "ci_high": 1941.0830277147927,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 3835295.4124359908,
+          "std": 699166.3737186387,
+          "ci_low": 3648717.595506354,
+          "ci_high": 4059210.1586992773,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.8,
+          "std": 0.9922778767136677,
+          "ci_low": 0.5,
+          "ci_high": 1.125,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 401.80317372288243,
+          "std": 438.8523417441547,
+          "ci_low": 265.6394864735867,
+          "ci_high": 534.2060836986317,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "operator": "O1",
+        "ramp_fraction_per_hour": 1.0,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 781.0195372796046,
+          "std": 2945.368933860429,
+          "ci_low": 125.92489529004112,
+          "ci_high": 1881.8768462136138,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 3839272.073277415,
+          "std": 698573.8060788654,
+          "ci_low": 3654025.396962353,
+          "ci_high": 4076940.2877823394,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.65,
+          "std": 0.8929926637077695,
+          "ci_low": 0.375,
+          "ci_high": 0.95,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 115.31817021228812,
+          "std": 191.44684406900458,
+          "ci_low": 63.69205512597008,
+          "ci_high": 176.14717424163368,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "operator": "O2",
+        "ramp_fraction_per_hour": 0.25,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 906.4664114320861,
+          "std": 2950.78427697883,
+          "ci_low": 241.54792717917712,
+          "ci_high": 1918.3415991746174,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 4037368.7148214877,
+          "std": 707958.0349525838,
+          "ci_low": 3841068.444153297,
+          "ci_high": 4256317.52173177,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.7,
+          "std": 0.9922778767136676,
+          "ci_low": 0.4,
+          "ci_high": 1.025,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 302.68640823079295,
+          "std": 370.819660952896,
+          "ci_low": 188.2604972306483,
+          "ci_high": 419.26575736175835,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "operator": "O2",
+        "ramp_fraction_per_hour": 0.5,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 787.8055425187426,
+          "std": 2967.264298949127,
+          "ci_low": 107.01113736143799,
+          "ci_high": 1849.080710002748,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 4040456.29630736,
+          "std": 707429.5395831979,
+          "ci_low": 3839017.7317178627,
+          "ci_high": 4285962.507722476,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.325,
+          "std": 0.7298577311314224,
+          "ci_low": 0.125,
+          "ci_high": 0.55,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 126.4032249998389,
+          "std": 251.20833435143177,
+          "ci_low": 56.29005582679728,
+          "ci_high": 204.10761822445804,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "operator": "O2",
+        "ramp_fraction_per_hour": 1.0,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 745.1045292986337,
+          "std": 2951.7627294214617,
+          "ci_low": 66.4737523185527,
+          "ci_high": 1809.4881670663149,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 4042460.4114061305,
+          "std": 708010.0541597229,
+          "ci_low": 3840490.362265624,
+          "ci_high": 4288210.5313644875,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.225,
+          "std": 0.6196566460342041,
+          "ci_low": 0.05,
+          "ci_high": 0.425,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 78.39242666666681,
+          "std": 167.65269967210034,
+          "ci_low": 33.41780625000002,
+          "ci_high": 133.15515141666677,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      }
+    ]
+  },
+  "crew_sensitivity": {
+    "storm_50": [
+      {
+        "queue_rule": "fcfs",
+        "n_crews": 1,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 1324.2871674034461,
+          "std": 3615.2720967073433,
+          "ci_low": 503.0103739835891,
+          "ci_high": 2541.7380327612836,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 3909209.484372489,
+          "std": 680872.5204306616,
+          "ci_low": 3724944.967703835,
+          "ci_high": 4128355.8353141877,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 1.15,
+          "std": 1.657152330401115,
+          "ci_low": 0.675,
+          "ci_high": 1.7,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 467.2606806672922,
+          "std": 464.27295314084665,
+          "ci_low": 319.40104684551227,
+          "ci_high": 605.1758018738703,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_max_queue": {
+          "n": 40,
+          "mean": 3.825,
+          "std": 2.4060553950610872,
+          "ci_low": 3.1,
+          "ci_high": 4.6,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_total_wait_h": {
+          "n": 40,
+          "mean": 129.10064474894787,
+          "std": 135.46225959010593,
+          "ci_low": 89.9603982964664,
+          "ci_high": 172.64901932016238,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "queue_rule": "fcfs",
+        "n_crews": 2,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 958.9783002109282,
+          "std": 2938.5870679762447,
+          "ci_low": 290.7481651206592,
+          "ci_high": 1941.0830277147927,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 3835295.4124359908,
+          "std": 699166.3737186387,
+          "ci_low": 3648717.595506354,
+          "ci_high": 4059210.1586992773,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.8,
+          "std": 0.9922778767136677,
+          "ci_low": 0.5,
+          "ci_high": 1.125,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 401.80317372288243,
+          "std": 438.8523417441547,
+          "ci_low": 265.6394864735867,
+          "ci_high": 534.2060836986317,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_max_queue": {
+          "n": 40,
+          "mean": 1.8,
+          "std": 1.3996336517011725,
+          "ci_low": 1.4,
+          "ci_high": 2.2506249999999968,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_total_wait_h": {
+          "n": 40,
+          "mean": 26.68506632078201,
+          "std": 47.35459537416073,
+          "ci_low": 13.775364989236701,
+          "ci_high": 42.4727259182853,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "queue_rule": "fcfs",
+        "n_crews": 4,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 888.0531786254139,
+          "std": 2890.8448154987445,
+          "ci_low": 233.79672812936687,
+          "ci_high": 1871.9899321102823,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 3811260.2595382677,
+          "std": 694059.1701954021,
+          "ci_low": 3627135.9816095093,
+          "ci_high": 4035735.5898766504,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.65,
+          "std": 0.9212588934267875,
+          "ci_low": 0.375,
+          "ci_high": 0.95,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 315.4661931944147,
+          "std": 421.214313443643,
+          "ci_low": 184.52191928589016,
+          "ci_high": 447.85201884702354,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_max_queue": {
+          "n": 40,
+          "mean": 1.0,
+          "std": 0.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_total_wait_h": {
+          "n": 40,
+          "mean": 0.7691602896757402,
+          "std": 2.4187042043324714,
+          "ci_low": 0.14861946354574943,
+          "ci_high": 1.58247427487054,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "queue_rule": "largest_relief",
+        "n_crews": 1,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 1307.1578210662296,
+          "std": 3605.2737819062986,
+          "ci_low": 498.5763688296084,
+          "ci_high": 2516.676916839879,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 3901311.796549067,
+          "std": 679338.1637643222,
+          "ci_low": 3714650.6006755903,
+          "ci_high": 4118917.874987867,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 1.1,
+          "std": 1.5980757659905096,
+          "ci_low": 0.65,
+          "ci_high": 1.625,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 463.0543076506186,
+          "std": 476.7615766808606,
+          "ci_low": 310.91914273342525,
+          "ci_high": 602.2380624786654,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_max_queue": {
+          "n": 40,
+          "mean": 3.775,
+          "std": 2.391089227174028,
+          "ci_low": 3.075,
+          "ci_high": 4.575,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_total_wait_h": {
+          "n": 40,
+          "mean": 119.83180119566502,
+          "std": 120.52831726600976,
+          "ci_low": 84.44970520550423,
+          "ci_high": 158.71126838226255,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "queue_rule": "largest_relief",
+        "n_crews": 2,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 977.9107653135936,
+          "std": 2938.5267971125195,
+          "ci_low": 309.38348858458784,
+          "ci_high": 1967.8488662143066,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 3834481.2577074855,
+          "std": 699445.0649121904,
+          "ci_low": 3647858.8877593447,
+          "ci_high": 4058467.4684788934,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.875,
+          "std": 1.1588566425355287,
+          "ci_low": 0.525,
+          "ci_high": 1.275,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 411.0668133324871,
+          "std": 449.66332725436587,
+          "ci_low": 271.5595112318791,
+          "ci_high": 545.4381767427626,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_max_queue": {
+          "n": 40,
+          "mean": 1.825,
+          "std": 1.5002136599968106,
+          "ci_low": 1.4,
+          "ci_high": 2.325,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_total_wait_h": {
+          "n": 40,
+          "mean": 26.88624625653972,
+          "std": 46.5802288264472,
+          "ci_low": 13.913324855635123,
+          "ci_high": 42.19813685360117,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      },
+      {
+        "queue_rule": "largest_relief",
+        "n_crews": 4,
+        "n": 40,
+        "eens_mwh": {
+          "n": 40,
+          "mean": 888.0531786254139,
+          "std": 2890.8448154987445,
+          "ci_low": 233.79672812936687,
+          "ci_high": 1871.9899321102823,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "generation_cost_usd": {
+          "n": 40,
+          "mean": 3811260.2595382677,
+          "std": 694059.1701954021,
+          "ci_low": 3627135.9816095093,
+          "ci_high": 4035735.5898766504,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "n_cascades": {
+          "n": 40,
+          "mean": 0.65,
+          "std": 0.9212588934267875,
+          "ci_low": 0.375,
+          "ci_high": 0.95,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "largest_event_shed_mw": {
+          "n": 40,
+          "mean": 315.4661931944147,
+          "std": 421.214313443643,
+          "ci_low": 184.52191928589016,
+          "ci_high": 447.85201884702354,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_max_queue": {
+          "n": 40,
+          "mean": 1.0,
+          "std": 0.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "crew_total_wait_h": {
+          "n": 40,
+          "mean": 0.7691602896757402,
+          "std": 2.4187042043324714,
+          "ci_low": 0.14861946354574943,
+          "ci_high": 1.58247427487054,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        }
+      }
+    ]
+  },
+  "money": {
+    "value_of_lost_load_usd_per_mwh": 10000.0,
+    "ordinary": {
+      "n1_extra_cost_usd_per_year": {
+        "n": 40,
+        "mean": 923175.0312285933,
+        "std": 194036.55514742614,
+        "ci_low": 868149.7950061049,
+        "ci_high": 982396.4981674332,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "avoided_eens_mwh_per_year": {
+        "n": 40,
+        "mean": 8.721868548788667,
+        "std": 48.694455550961706,
+        "ci_low": 0.2806792270755564,
+        "ci_high": 24.847536844660212,
+        "ci_level": 0.95,
+        "ci_method": "bootstrap percentile",
+        "bootstrap_resamples": 2000
+      },
+      "implied_cost_per_avoided_mwh": {
+        "point_usd_per_avoided_mwh": 105846.01522764386,
+        "ci_low_usd_per_mwh": 37587.61886097329,
+        "ci_high_usd_per_mwh": 2211651.8121070894,
+        "value_of_lost_load_usd_per_mwh": 10000.0,
+        "share_bootstrap_avoided_positive": 0.9985,
+        "determinable": true,
+        "note": "annual O2-O1 generation cost divided by annual avoided EENS; bootstrap over paired seeds"
+      }
+    },
+    "storm_break_even": {
+      "20": {
+        "eens_avoided_mwh_per_week": {
+          "n": 100,
+          "mean": 27.749391857212697,
+          "std": 118.306008008698,
+          "ci_low": 7.695591843538214,
+          "ci_high": 53.418511911644025,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "extra_generation_cost_usd_per_week": {
+          "n": 100,
+          "mean": 71935.56638088528,
+          "std": 71965.32203706038,
+          "ci_low": 58347.168098715156,
+          "ci_high": 86552.22577504095,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "net_saving_usd_per_week_at_voll": {
+          "n": 100,
+          "mean": 205558.35219124172,
+          "std": 1172459.7866279935,
+          "ci_low": 7732.614394238374,
+          "ci_high": 454831.52880175435,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "break_even_storm_weeks_per_year": {
+          "point": 4.491060671520247,
+          "ci_low": 2.0102022419097865,
+          "ci_high": 41.74776648186099,
+          "share_bootstrap_positive_saving": 0.978,
+          "determinable": true
+        }
+      },
+      "50": {
+        "eens_avoided_mwh_per_week": {
+          "n": 100,
+          "mean": 155.88028905183666,
+          "std": 281.7567399841818,
+          "ci_low": 102.64656806185586,
+          "ci_high": 212.9784398004868,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "extra_generation_cost_usd_per_week": {
+          "n": 100,
+          "mean": 195134.2685337365,
+          "std": 176081.59677247977,
+          "ci_low": 162586.82443537313,
+          "ci_high": 230329.98418496127,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "net_saving_usd_per_week_at_voll": {
+          "n": 100,
+          "mean": 1363668.6219846301,
+          "std": 2767264.9813562734,
+          "ci_low": 846312.0867568897,
+          "ci_high": 1925028.9994874087,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "break_even_storm_weeks_per_year": {
+          "point": 0.6769790082029169,
+          "ci_low": 0.4791170740248391,
+          "ci_high": 1.1219065558677639,
+          "share_bootstrap_positive_saving": 1.0,
+          "determinable": true
+        }
+      },
+      "100": {
+        "eens_avoided_mwh_per_week": {
+          "n": 100,
+          "mean": 524.5547987081351,
+          "std": 604.7877239284898,
+          "ci_low": 410.39865928468714,
+          "ci_high": 645.9906076904542,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "extra_generation_cost_usd_per_week": {
+          "n": 100,
+          "mean": 385504.75600519846,
+          "std": 238671.19512702976,
+          "ci_low": 343166.8709398002,
+          "ci_high": 431544.16945141705,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "net_saving_usd_per_week_at_voll": {
+          "n": 100,
+          "mean": 4860043.231076152,
+          "std": 5951293.274697012,
+          "ci_low": 3728451.854518923,
+          "ci_high": 6045263.106035468,
+          "ci_level": 0.95,
+          "ci_method": "bootstrap percentile",
+          "bootstrap_resamples": 2000
+        },
+        "break_even_storm_weeks_per_year": {
+          "point": 0.18995202045233167,
+          "ci_low": 0.15078113424684103,
+          "ci_high": 0.2519085188848653,
+          "share_bootstrap_positive_saving": 1.0,
+          "determinable": true
+        }
+      }
+    }
+  },
+  "run_seconds": 160.3
+}

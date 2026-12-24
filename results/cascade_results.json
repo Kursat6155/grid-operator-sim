@@ -1,0 +1,452 @@
+{
+  "rule": {
+    "description": "A branch above rate_a starts an overload timer; it trips after 900 s when between rate_a and rate_b, after 60 s when between rate_b and rate_c, and after 1 s when above rate_c. Branch above rate_a only is not tripped instantly.",
+    "continuous_s": 900.0,
+    "long_time_emergency_s": 60.0,
+    "short_time_emergency_s": 1.0,
+    "island_policy": "each island is balanced separately: shed load proportionally if demand exceeds generation, otherwise trip generation proportionally; no operator redispatch",
+    "modelling_choice": true
+  },
+  "levels": {
+    "annual_peak": {
+      "load_scale": 1.0,
+      "total_load_mw": 2850.0,
+      "base_shed_mw": 0.0,
+      "base_linear_cost": 47737.085699999996,
+      "n1_count": 38,
+      "n1_with_load_shed": 1,
+      "n1_max_load_shed_mw": 68.0,
+      "n1_median_load_shed_mw": 0.0,
+      "n2_count": 703,
+      "n2_with_load_shed": 77,
+      "n2_max_load_shed_mw": 1023.0000000000002,
+      "n2_max_load_shed_fraction": 0.35894736842105274,
+      "n2_median_load_shed_mw": 0.0,
+      "worst_pair": [
+        6,
+        20
+      ],
+      "worst_pair_labels": "7+21",
+      "worst_pair_extra_tripped": [
+        22,
+        21,
+        28
+      ],
+      "conservation_max_mw": 7.275957614183426e-12,
+      "all_stable": true
+    },
+    "stressed_110pct": {
+      "load_scale": 1.1,
+      "total_load_mw": 3135.0000000000005,
+      "base_shed_mw": 0.0,
+      "base_linear_cost": 61056.17739999999,
+      "n1_count": 38,
+      "n1_with_load_shed": 1,
+      "n1_max_load_shed_mw": 162.5,
+      "n1_median_load_shed_mw": 0.0,
+      "n2_count": 703,
+      "n2_with_load_shed": 70,
+      "n2_max_load_shed_mw": 1255.8817824377454,
+      "n2_max_load_shed_fraction": 0.400600249581418,
+      "n2_median_load_shed_mw": 0.0,
+      "worst_pair": [
+        6,
+        17
+      ],
+      "worst_pair_labels": "7+18",
+      "worst_pair_extra_tripped": [
+        22,
+        14,
+        16,
+        20,
+        28,
+        10
+      ],
+      "conservation_max_mw": 5.4569682106375694e-12,
+      "all_stable": true
+    }
+  },
+  "worst_pairs_top15": [
+    {
+      "load_level": "annual_peak",
+      "rank": 1,
+      "outage_branch_ids": "7+21",
+      "outage_positions": "6;20",
+      "load_shed_mw": 1023.0,
+      "load_shed_fraction": 0.358947,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "23;22;28",
+      "cascade_time_s": 901.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 2,
+      "outage_branch_ids": "7+22",
+      "outage_positions": "6;21",
+      "load_shed_mw": 1023.0,
+      "load_shed_fraction": 0.358947,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "23;21;28",
+      "cascade_time_s": 901.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 3,
+      "outage_branch_ids": "21+23",
+      "outage_positions": "20;22",
+      "load_shed_mw": 1023.0,
+      "load_shed_fraction": 0.358947,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "22;7",
+      "cascade_time_s": 1.0,
+      "n_islands": 2
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 4,
+      "outage_branch_ids": "21+26",
+      "outage_positions": "20;26",
+      "load_shed_mw": 1023.0,
+      "load_shed_fraction": 0.358947,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "23;22;28",
+      "cascade_time_s": 901.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 5,
+      "outage_branch_ids": "22+23",
+      "outage_positions": "21;22",
+      "load_shed_mw": 1023.0,
+      "load_shed_fraction": 0.358947,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "21;7",
+      "cascade_time_s": 1.0,
+      "n_islands": 2
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 6,
+      "outage_branch_ids": "22+26",
+      "outage_positions": "21;26",
+      "load_shed_mw": 1023.0,
+      "load_shed_fraction": 0.358947,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "23;21;28",
+      "cascade_time_s": 901.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 7,
+      "outage_branch_ids": "21+22",
+      "outage_positions": "20;21",
+      "load_shed_mw": 1023.0,
+      "load_shed_fraction": 0.358947,
+      "n_tripped_extra": 5,
+      "tripped_branch_ids": "23;2;6;7;26",
+      "cascade_time_s": 2.0,
+      "n_islands": 4
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 8,
+      "outage_branch_ids": "25-1+25-2",
+      "outage_positions": "24;25",
+      "load_shed_mw": 767.0,
+      "load_shed_fraction": 0.269123,
+      "n_tripped_extra": 1,
+      "tripped_branch_ids": "27",
+      "cascade_time_s": 1.0,
+      "n_islands": 2
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 9,
+      "outage_branch_ids": "25-1+27",
+      "outage_positions": "24;27",
+      "load_shed_mw": 767.0,
+      "load_shed_fraction": 0.269123,
+      "n_tripped_extra": 1,
+      "tripped_branch_ids": "25-2",
+      "cascade_time_s": 1.0,
+      "n_islands": 2
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 10,
+      "outage_branch_ids": "25-1+29",
+      "outage_positions": "24;29",
+      "load_shed_mw": 767.0,
+      "load_shed_fraction": 0.269123,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "25-2;27;30",
+      "cascade_time_s": 901.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 11,
+      "outage_branch_ids": "25-2+27",
+      "outage_positions": "25;27",
+      "load_shed_mw": 767.0,
+      "load_shed_fraction": 0.269123,
+      "n_tripped_extra": 1,
+      "tripped_branch_ids": "25-1",
+      "cascade_time_s": 1.0,
+      "n_islands": 2
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 12,
+      "outage_branch_ids": "25-2+29",
+      "outage_positions": "25;29",
+      "load_shed_mw": 767.0,
+      "load_shed_fraction": 0.269123,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "25-1;27;30",
+      "cascade_time_s": 901.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 13,
+      "outage_branch_ids": "7+15",
+      "outage_positions": "6;14",
+      "load_shed_mw": 672.0,
+      "load_shed_fraction": 0.235789,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "23;28",
+      "cascade_time_s": 901.0,
+      "n_islands": 2
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 14,
+      "outage_branch_ids": "7+17",
+      "outage_positions": "6;16",
+      "load_shed_mw": 672.0,
+      "load_shed_fraction": 0.235789,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "23;28",
+      "cascade_time_s": 901.0,
+      "n_islands": 2
+    },
+    {
+      "load_level": "annual_peak",
+      "rank": 15,
+      "outage_branch_ids": "7+18",
+      "outage_positions": "6;17",
+      "load_shed_mw": 672.0,
+      "load_shed_fraction": 0.235789,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "23;28",
+      "cascade_time_s": 901.0,
+      "n_islands": 2
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 1,
+      "outage_branch_ids": "7+18",
+      "outage_positions": "6;17",
+      "load_shed_mw": 1255.8818,
+      "load_shed_fraction": 0.4006,
+      "n_tripped_extra": 6,
+      "tripped_branch_ids": "23;15;17;21;28;11",
+      "cascade_time_s": 1801.0,
+      "n_islands": 4
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 2,
+      "outage_branch_ids": "18+26",
+      "outage_positions": "17;26",
+      "load_shed_mw": 1255.8818,
+      "load_shed_fraction": 0.4006,
+      "n_tripped_extra": 6,
+      "tripped_branch_ids": "23;15;17;21;28;11",
+      "cascade_time_s": 1801.0,
+      "n_islands": 4
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 3,
+      "outage_branch_ids": "7+21",
+      "outage_positions": "6;20",
+      "load_shed_mw": 1143.6075,
+      "load_shed_fraction": 0.364787,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "23;22;11",
+      "cascade_time_s": 902.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 4,
+      "outage_branch_ids": "7+22",
+      "outage_positions": "6;21",
+      "load_shed_mw": 1143.6075,
+      "load_shed_fraction": 0.364787,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "23;21;11",
+      "cascade_time_s": 902.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 5,
+      "outage_branch_ids": "21+26",
+      "outage_positions": "20;26",
+      "load_shed_mw": 1143.6075,
+      "load_shed_fraction": 0.364787,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "23;22;11",
+      "cascade_time_s": 902.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 6,
+      "outage_branch_ids": "22+26",
+      "outage_positions": "21;26",
+      "load_shed_mw": 1143.6075,
+      "load_shed_fraction": 0.364787,
+      "n_tripped_extra": 3,
+      "tripped_branch_ids": "23;21;11",
+      "cascade_time_s": 902.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 7,
+      "outage_branch_ids": "21+22",
+      "outage_positions": "20;21",
+      "load_shed_mw": 1135.3961,
+      "load_shed_fraction": 0.362168,
+      "n_tripped_extra": 6,
+      "tripped_branch_ids": "23;2;6;7;26;11",
+      "cascade_time_s": 121.0,
+      "n_islands": 5
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 8,
+      "outage_branch_ids": "21+23",
+      "outage_positions": "20;22",
+      "load_shed_mw": 1135.3961,
+      "load_shed_fraction": 0.362168,
+      "n_tripped_extra": 6,
+      "tripped_branch_ids": "22;2;6;7;26;11",
+      "cascade_time_s": 961.0,
+      "n_islands": 5
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 9,
+      "outage_branch_ids": "22+23",
+      "outage_positions": "21;22",
+      "load_shed_mw": 1135.3961,
+      "load_shed_fraction": 0.362168,
+      "n_tripped_extra": 6,
+      "tripped_branch_ids": "21;2;6;7;26;11",
+      "cascade_time_s": 961.0,
+      "n_islands": 5
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 10,
+      "outage_branch_ids": "25-1+25-2",
+      "outage_positions": "24;25",
+      "load_shed_mw": 932.6372,
+      "load_shed_fraction": 0.297492,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "27;11",
+      "cascade_time_s": 901.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 11,
+      "outage_branch_ids": "25-1+27",
+      "outage_positions": "24;27",
+      "load_shed_mw": 932.6372,
+      "load_shed_fraction": 0.297492,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "25-2;11",
+      "cascade_time_s": 901.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 12,
+      "outage_branch_ids": "25-2+27",
+      "outage_positions": "25;27",
+      "load_shed_mw": 932.6372,
+      "load_shed_fraction": 0.297492,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "25-1;11",
+      "cascade_time_s": 901.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 13,
+      "outage_branch_ids": "7+23",
+      "outage_positions": "6;22",
+      "load_shed_mw": 795.0357,
+      "load_shed_fraction": 0.2536,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "28;11",
+      "cascade_time_s": 1800.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 14,
+      "outage_branch_ids": "7+28",
+      "outage_positions": "6;28",
+      "load_shed_mw": 795.0357,
+      "load_shed_fraction": 0.2536,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "23;11",
+      "cascade_time_s": 1800.0,
+      "n_islands": 3
+    },
+    {
+      "load_level": "stressed_110pct",
+      "rank": 15,
+      "outage_branch_ids": "23+26",
+      "outage_positions": "22;26",
+      "load_shed_mw": 795.0357,
+      "load_shed_fraction": 0.2536,
+      "n_tripped_extra": 2,
+      "tripped_branch_ids": "28;11",
+      "cascade_time_s": 1800.0,
+      "n_islands": 3
+    }
+  ],
+  "example_scenario": {
+    "load_level": "stressed_110pct",
+    "outage_positions": [
+      6,
+      17
+    ],
+    "outage_branch_ids": "7+18",
+    "summary": {
+      "load_shed_mw": 1255.8817824377454,
+      "n_islands": 4,
+      "tripped_branches": [
+        22,
+        14,
+        16,
+        20,
+        28,
+        10
+      ],
+      "conservation_max_mw": 5.4569682106375694e-12
+    }
+  }
+}

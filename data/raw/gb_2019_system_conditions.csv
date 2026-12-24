@@ -1,0 +1,15 @@
+quantity,unit,value_2019-08-09,value_2019-07-01,source
+demand,GW,29,28,ESO technical report Table 4
+inertia,GVA.s,210,201,ESO technical report Table 4
+largest_planned_loss,MW,1000,1000,ESO technical report Table 4
+frequency_response_holding_primary,MW,1022,1087,ESO technical report Table 4
+actual_loss,MW,see gb_2019-08-09_events.csv,1000,ESO technical report section 4.4.2 (NEMO interconnector trip at 08:27)
+dynamic_primary,MW,543,,ESO technical report Table 3 (284 mandatory + 259 firm)
+enhanced_frequency_response,MW,227,,ESO technical report Table 3
+static_primary_ffr,MW,21,,ESO technical report Table 3
+static_low_frequency_auction,MW,31,,ESO technical report Table 3
+static_interconnectors,MW,200,,ESO technical report Table 3
+static_secondary_ffr_trigger_49.7Hz_within_30s,MW,261,,ESO technical report Table 3; appendix Q17 lists 285
+validated_primary_delivery_at_30s,percent,89,,ESO technical report Table 5
+demand_frequency_effect,MW at 49.5 Hz for 29 GW demand,350,,ESO technical report appendices Q17
+lfdd_first_stage_trigger,Hz,48.8,,ESO technical report section 4.3

@@ -1,0 +1,4 @@
+include data/raw/*
+include setup.py
+prune web
+prune tests_web

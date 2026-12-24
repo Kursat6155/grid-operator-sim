@@ -1,0 +1,894 @@
+{
+  "model": {
+    "equation": "2E/f0 df/dt = P_response(t) - loss(t) + D(f0 - f)",
+    "f0_hz": 50.0,
+    "demand_effect_mw_at_49_5_hz": 350.0,
+    "reference_demand_mw": 29000.0,
+    "lfdd_trigger_hz": 48.8,
+    "full_response_deviation_hz": 0.5,
+    "response_scale_applies_to": "dynamic, enhanced and every static block",
+    "static_blocks": "separate latched blocks with their own trigger, delivery time and MW; 49.6 Hz within 1 s and 49.7 Hz within 30 s on 9 August",
+    "validation_window_s": 85.0,
+    "validation_dt_s": 0.05,
+    "time_origin": {
+      "july_2019": "2019-07-01 08:27:34 +0100",
+      "august_2019": "2019-08-09 16:52:33 +0100"
+    },
+    "timing_assumption": "events are applied at the first fixed grid point at or after their timestamp; the 85 s window starts at the whole second before the reported fault",
+    "initial_condition": "measured frequency at t = 0"
+  },
+  "calibration": {
+    "event": "2019-07-01 1,000 MW loss",
+    "grid_tau_dynamic_s": [
+      1.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0,
+      10.0,
+      12.0,
+      15.0,
+      20.0
+    ],
+    "grid_tau_enhanced_s": [
+      0.5,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      6.0
+    ],
+    "objective": "RMSE over 0..85 s",
+    "dt_s": 0.1,
+    "constraint": "tau_enhanced < tau_dynamic",
+    "best": {
+      "tau_dynamic_s": 2.0,
+      "tau_enhanced_s": 0.5,
+      "rmse_hz": 0.015024109375812054,
+      "mae_hz": 0.01245102364264532
+    },
+    "july_holding_split_assumption": "9 August as-held service mix scaled by 1087/1022 for every service including the 285 MW static block (assumption)",
+    "boundary_note": "the first calibration gave 2.0 s on the lower edge of the dynamic grid; the dynamic grid was extended to 1.0 s and the optimum moved to an interior point, while the enhanced lag 0.5 s is on its lower edge"
+  },
+  "response_as_held": {
+    "dynamic_mw": 564.0,
+    "enhanced_mw": 227.0,
+    "fast_static_mw": 231.0,
+    "slow_static_mw": 285.0
+  },
+  "response_as_delivered": {
+    "dynamic_mw": 497.0,
+    "enhanced_mw": 165.0,
+    "fast_static_mw": 230.0,
+    "slow_static_mw": 198.0,
+    "label": "per-service MW delivered within 30 s"
+  },
+  "revision_note": "A first version used one lumped static block (49.7 Hz, 30 s) and gave a deceptively good timeline MAE (0.039 Hz at 89% delivery) because two errors cancelled. The static triggers and delivery times were then corrected from the published response-services table, after the 9 August trace had been seen. The 9 August event is therefore no longer an untouched hold-out for the static blocks; the lags are still set on 1 July only.",
+  "observed": {
+    "july_2019": {
+      "metrics": {
+        "first_nadir_hz": 49.62,
+        "first_nadir_time_s": 6.0,
+        "minimum_hz": 49.62,
+        "minimum_time_s": 6.0,
+        "time_to_48_8_s": null,
+        "time_to_48_8_interp_s": null,
+        "end_hz": 49.81,
+        "n_samples": 86
+      },
+      "n_samples": 86
+    },
+    "august_2019": {
+      "metrics": {
+        "first_nadir_hz": 49.126,
+        "first_nadir_time_s": 19.0,
+        "minimum_hz": 48.787,
+        "minimum_time_s": 76.0,
+        "time_to_48_8_s": 76.0,
+        "time_to_48_8_interp_s": 75.53571428571433,
+        "end_hz": 48.932,
+        "n_samples": 86
+      },
+      "n_samples": 86
+    }
+  },
+  "runs": [
+    {
+      "run": "july1_model",
+      "account": "calibration",
+      "delivery": "as held",
+      "mae_hz": 0.0125,
+      "first_nadir_hz": 49.597,
+      "first_nadir_time_s": 6.5,
+      "minimum_hz": 49.597,
+      "minimum_time_s": 6.5,
+      "time_to_48_8_s": null,
+      "end_hz": 49.8087
+    },
+    {
+      "run": "july1_initial_slope",
+      "account": "benchmark",
+      "delivery": "n/a",
+      "mae_hz": 5.0655,
+      "first_nadir_hz": 39.4209,
+      "first_nadir_time_s": 85.0,
+      "minimum_hz": 39.4209,
+      "minimum_time_s": 85.0,
+      "time_to_48_8_s": 9.59,
+      "end_hz": 39.4209
+    },
+    {
+      "run": "july1_steady_state_droop",
+      "account": "benchmark",
+      "delivery": "n/a",
+      "mae_hz": 0.0461,
+      "first_nadir_hz": 49.8087,
+      "first_nadir_time_s": 0.0,
+      "minimum_hz": 49.8087,
+      "minimum_time_s": 0.0,
+      "time_to_48_8_s": null,
+      "end_hz": 49.8087
+    },
+    {
+      "run": "aug9_timeline_as_held",
+      "account": "timeline",
+      "delivery": "as held",
+      "mae_hz": 0.3799,
+      "first_nadir_hz": 49.4452,
+      "first_nadir_time_s": 11.2,
+      "minimum_hz": 49.4452,
+      "minimum_time_s": 11.15,
+      "time_to_48_8_s": null,
+      "end_hz": 49.4579
+    },
+    {
+      "run": "aug9_timeline_as_delivered",
+      "account": "timeline",
+      "delivery": "as delivered",
+      "mae_hz": 0.2122,
+      "first_nadir_hz": 49.3177,
+      "first_nadir_time_s": 19.7,
+      "minimum_hz": 49.1721,
+      "minimum_time_s": 85.0,
+      "time_to_48_8_s": null,
+      "end_hz": 49.1721
+    },
+    {
+      "run": "aug9_timeline_delivered_initial_slope",
+      "account": "benchmark",
+      "delivery": "n/a",
+      "mae_hz": 6.6501,
+      "first_nadir_hz": 35.0087,
+      "first_nadir_time_s": 85.0,
+      "minimum_hz": 35.0087,
+      "minimum_time_s": 85.0,
+      "time_to_48_8_s": 6.78,
+      "end_hz": 35.0087
+    },
+    {
+      "run": "aug9_timeline_delivered_steady_state_droop",
+      "account": "benchmark",
+      "delivery": "n/a",
+      "mae_hz": 0.2252,
+      "first_nadir_hz": 48.8743,
+      "first_nadir_time_s": 85.0,
+      "minimum_hz": 48.8743,
+      "minimum_time_s": 85.0,
+      "time_to_48_8_s": null,
+      "end_hz": 48.8743
+    },
+    {
+      "run": "aug9_operator_inputs_as_held",
+      "account": "operator_inputs",
+      "delivery": "as held",
+      "mae_hz": 0.28,
+      "first_nadir_hz": 49.384,
+      "first_nadir_time_s": 14.3,
+      "minimum_hz": 49.2235,
+      "minimum_time_s": 85.0,
+      "time_to_48_8_s": null,
+      "end_hz": 49.2235
+    },
+    {
+      "run": "aug9_operator_inputs_as_delivered",
+      "account": "operator_inputs",
+      "delivery": "as delivered",
+      "mae_hz": 0.0495,
+      "first_nadir_hz": 49.2295,
+      "first_nadir_time_s": 22.4,
+      "minimum_hz": 48.7996,
+      "minimum_time_s": 77.45,
+      "time_to_48_8_s": 77.42,
+      "end_hz": 48.9392
+    },
+    {
+      "run": "aug9_operator_inputs_delivered_initial_slope",
+      "account": "benchmark",
+      "delivery": "n/a",
+      "mae_hz": 7.0548,
+      "first_nadir_hz": 34.1992,
+      "first_nadir_time_s": 85.0,
+      "minimum_hz": 34.1992,
+      "minimum_time_s": 85.0,
+      "time_to_48_8_s": 6.43,
+      "end_hz": 34.1992
+    },
+    {
+      "run": "aug9_operator_inputs_delivered_steady_state_droop",
+      "account": "benchmark",
+      "delivery": "n/a",
+      "mae_hz": 0.125,
+      "first_nadir_hz": 48.6171,
+      "first_nadir_time_s": 85.0,
+      "minimum_hz": 48.6171,
+      "minimum_time_s": 85.0,
+      "time_to_48_8_s": 84.32,
+      "end_hz": 48.6171
+    }
+  ],
+  "detailed_august_runs": [
+    {
+      "run": "aug9_timeline_as_held",
+      "account": "timeline",
+      "mode": "as_held",
+      "metrics": {
+        "mae_hz": 0.37994764734332387,
+        "model": {
+          "first_nadir_hz": 49.44522950335655,
+          "first_nadir_time_s": 11.15,
+          "minimum_hz": 49.44522950335655,
+          "minimum_time_s": 11.15,
+          "time_to_48_8_s": null,
+          "time_to_48_8_interp_s": null,
+          "end_hz": 49.45792389355267,
+          "n_samples": 1701
+        },
+        "observed": {
+          "first_nadir_hz": 49.126,
+          "first_nadir_time_s": 19.0,
+          "minimum_hz": 48.787,
+          "minimum_time_s": 76.0,
+          "time_to_48_8_s": 76.0,
+          "time_to_48_8_interp_s": 75.53571428571433,
+          "end_hz": 48.932,
+          "n_samples": 86
+        },
+        "lfdd_trigger_time_s": null,
+        "trigger_times_s": [],
+        "static_trigger_times_s": [
+          3.7,
+          2.75
+        ]
+      },
+      "lfdd_trigger_time_s": null,
+      "static_trigger_times_s": [
+        3.7,
+        2.75
+      ],
+      "trigger_times_s": [],
+      "events": [
+        {
+          "time_s": 0.0,
+          "loss_mw": 150.0
+        },
+        {
+          "time_s": 0.728000000002794,
+          "loss_mw": 737.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 244.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 350.0
+        },
+        {
+          "time_s": 58.0,
+          "loss_mw": 210.0
+        },
+        {
+          "time_s": 85.0,
+          "loss_mw": 187.0
+        }
+      ],
+      "initial_loss_mw": 1481.0,
+      "lfdd_mw": 931.0,
+      "response": {
+        "dynamic_mw": 564.0,
+        "enhanced_mw": 227.0,
+        "static_blocks": [
+          {
+            "name": "fast static (49.6 Hz, 1 s)",
+            "mw": 231.0,
+            "trigger_hz": 49.6,
+            "delivery_s": 1.0
+          },
+          {
+            "name": "secondary static (49.7 Hz, 30 s)",
+            "mw": 285.0,
+            "trigger_hz": 49.7,
+            "delivery_s": 30.0
+          }
+        ]
+      },
+      "notes": "Report timeline values only; inferred items excluded."
+    },
+    {
+      "run": "aug9_timeline_as_delivered",
+      "account": "timeline",
+      "mode": "as_delivered",
+      "metrics": {
+        "mae_hz": 0.21220854763155259,
+        "model": {
+          "first_nadir_hz": 49.317711986674134,
+          "first_nadir_time_s": 19.650000000000002,
+          "minimum_hz": 49.17208122162431,
+          "minimum_time_s": 85.0,
+          "time_to_48_8_s": null,
+          "time_to_48_8_interp_s": null,
+          "end_hz": 49.17208122162431,
+          "n_samples": 1701
+        },
+        "observed": {
+          "first_nadir_hz": 49.126,
+          "first_nadir_time_s": 19.0,
+          "minimum_hz": 48.787,
+          "minimum_time_s": 76.0,
+          "time_to_48_8_s": 76.0,
+          "time_to_48_8_interp_s": 75.53571428571433,
+          "end_hz": 48.932,
+          "n_samples": 86
+        },
+        "lfdd_trigger_time_s": null,
+        "trigger_times_s": [],
+        "static_trigger_times_s": [
+          3.6,
+          2.75
+        ]
+      },
+      "lfdd_trigger_time_s": null,
+      "static_trigger_times_s": [
+        3.6,
+        2.75
+      ],
+      "trigger_times_s": [],
+      "events": [
+        {
+          "time_s": 0.0,
+          "loss_mw": 150.0
+        },
+        {
+          "time_s": 0.728000000002794,
+          "loss_mw": 737.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 244.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 350.0
+        },
+        {
+          "time_s": 58.0,
+          "loss_mw": 210.0
+        },
+        {
+          "time_s": 85.0,
+          "loss_mw": 187.0
+        }
+      ],
+      "initial_loss_mw": 1481.0,
+      "lfdd_mw": 931.0,
+      "response": {
+        "dynamic_mw": 497.0,
+        "enhanced_mw": 165.0,
+        "static_blocks": [
+          {
+            "name": "fast static (49.6 Hz, 1 s)",
+            "mw": 230.0,
+            "trigger_hz": 49.6,
+            "delivery_s": 1.0
+          },
+          {
+            "name": "secondary static (49.7 Hz, 30 s)",
+            "mw": 198.0,
+            "trigger_hz": 49.7,
+            "delivery_s": 30.0
+          }
+        ]
+      },
+      "notes": "Report timeline values only; inferred items excluded."
+    },
+    {
+      "run": "aug9_operator_inputs_as_held",
+      "account": "operator_inputs",
+      "mode": "as_held",
+      "metrics": {
+        "mae_hz": 0.27997291618683395,
+        "model": {
+          "first_nadir_hz": 49.38398089877324,
+          "first_nadir_time_s": 14.3,
+          "minimum_hz": 49.22351792639473,
+          "minimum_time_s": 85.0,
+          "time_to_48_8_s": null,
+          "time_to_48_8_interp_s": null,
+          "end_hz": 49.22351792639473,
+          "n_samples": 1701
+        },
+        "observed": {
+          "first_nadir_hz": 49.126,
+          "first_nadir_time_s": 19.0,
+          "minimum_hz": 48.787,
+          "minimum_time_s": 76.0,
+          "time_to_48_8_s": 76.0,
+          "time_to_48_8_interp_s": 75.53571428571433,
+          "end_hz": 48.932,
+          "n_samples": 86
+        },
+        "lfdd_trigger_time_s": null,
+        "trigger_times_s": [
+          null
+        ],
+        "static_trigger_times_s": [
+          3.5500000000000003,
+          2.75
+        ]
+      },
+      "lfdd_trigger_time_s": null,
+      "static_trigger_times_s": [
+        3.5500000000000003,
+        2.75
+      ],
+      "trigger_times_s": [
+        null
+      ],
+      "events": [
+        {
+          "time_s": 0.728000000002794,
+          "loss_mw": 737.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 150.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 244.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 430.0
+        },
+        {
+          "time_s": 37.0,
+          "loss_mw": 100.0
+        },
+        {
+          "time_s": 57.0,
+          "loss_mw": 210.0
+        },
+        {
+          "time_s": 85.0,
+          "loss_mw": 187.0
+        }
+      ],
+      "initial_loss_mw": 1561.0,
+      "lfdd_mw": 350.0,
+      "response": {
+        "dynamic_mw": 564.0,
+        "enhanced_mw": 227.0,
+        "static_blocks": [
+          {
+            "name": "fast static (49.6 Hz, 1 s)",
+            "mw": 231.0,
+            "trigger_hz": 49.6,
+            "delivery_s": 1.0
+          },
+          {
+            "name": "secondary static (49.7 Hz, 30 s)",
+            "mw": 285.0,
+            "trigger_hz": 49.7,
+            "delivery_s": 30.0
+          }
+        ]
+      },
+      "notes": "Operator later model inputs, including items inferred from the frequency trace; partly circular. The -200 MW protection item is triggered at 49.0 Hz."
+    },
+    {
+      "run": "aug9_operator_inputs_as_delivered",
+      "account": "operator_inputs",
+      "mode": "as_delivered",
+      "metrics": {
+        "mae_hz": 0.04951315976860917,
+        "model": {
+          "first_nadir_hz": 49.22946746250308,
+          "first_nadir_time_s": 22.35,
+          "minimum_hz": 48.79955507084346,
+          "minimum_time_s": 77.45,
+          "time_to_48_8_s": 77.45,
+          "time_to_48_8_interp_s": 77.42349020888601,
+          "end_hz": 48.939185001382796,
+          "n_samples": 1701
+        },
+        "observed": {
+          "first_nadir_hz": 49.126,
+          "first_nadir_time_s": 19.0,
+          "minimum_hz": 48.787,
+          "minimum_time_s": 76.0,
+          "time_to_48_8_s": 76.0,
+          "time_to_48_8_interp_s": 75.53571428571433,
+          "end_hz": 48.932,
+          "n_samples": 86
+        },
+        "lfdd_trigger_time_s": 77.45,
+        "trigger_times_s": [
+          69.15
+        ],
+        "static_trigger_times_s": [
+          3.5,
+          2.7
+        ]
+      },
+      "lfdd_trigger_time_s": 77.45,
+      "static_trigger_times_s": [
+        3.5,
+        2.7
+      ],
+      "trigger_times_s": [
+        69.15
+      ],
+      "events": [
+        {
+          "time_s": 0.728000000002794,
+          "loss_mw": 737.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 150.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 244.0
+        },
+        {
+          "time_s": 1.0,
+          "loss_mw": 430.0
+        },
+        {
+          "time_s": 37.0,
+          "loss_mw": 100.0
+        },
+        {
+          "time_s": 57.0,
+          "loss_mw": 210.0
+        },
+        {
+          "time_s": 85.0,
+          "loss_mw": 187.0
+        }
+      ],
+      "initial_loss_mw": 1561.0,
+      "lfdd_mw": 350.0,
+      "response": {
+        "dynamic_mw": 497.0,
+        "enhanced_mw": 165.0,
+        "static_blocks": [
+          {
+            "name": "fast static (49.6 Hz, 1 s)",
+            "mw": 230.0,
+            "trigger_hz": 49.6,
+            "delivery_s": 1.0
+          },
+          {
+            "name": "secondary static (49.7 Hz, 30 s)",
+            "mw": 198.0,
+            "trigger_hz": 49.7,
+            "delivery_s": 30.0
+          }
+        ]
+      },
+      "notes": "Operator later model inputs, including items inferred from the frequency trace; partly circular. The -200 MW protection item is triggered at 49.0 Hz."
+    }
+  ],
+  "what_if": {
+    "label": "model results, not observations",
+    "account": "operator_inputs, as delivered",
+    "inertia_sweep_limitation": "the lost generation is fixed in the inertia sweep; in reality RoCoF protection trips less at higher inertia",
+    "inertia_sweep": [
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 100.0,
+        "minimum_hz": 48.79929739339201,
+        "minimum_time_s": 66.5,
+        "below_48_8": true
+      },
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 125.0,
+        "minimum_hz": 48.79903666182748,
+        "minimum_time_s": 68.95,
+        "below_48_8": true
+      },
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 150.0,
+        "minimum_hz": 48.79992407395952,
+        "minimum_time_s": 71.4,
+        "below_48_8": true
+      },
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 175.0,
+        "minimum_hz": 48.7997285610013,
+        "minimum_time_s": 73.9,
+        "below_48_8": true
+      },
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 200.0,
+        "minimum_hz": 48.799482959191934,
+        "minimum_time_s": 76.45,
+        "below_48_8": true
+      },
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 210.0,
+        "minimum_hz": 48.7995471820038,
+        "minimum_time_s": 77.45,
+        "below_48_8": true
+      },
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 225.0,
+        "minimum_hz": 48.799471221410386,
+        "minimum_time_s": 79.0,
+        "below_48_8": true
+      },
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 250.0,
+        "minimum_hz": 48.79992526365927,
+        "minimum_time_s": 81.60000000000001,
+        "below_48_8": true
+      },
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 275.0,
+        "minimum_hz": 48.799667432643524,
+        "minimum_time_s": 84.30000000000001,
+        "below_48_8": true
+      },
+      {
+        "case": "with_later_losses",
+        "with_second_loss": true,
+        "inertia_gva_s": 300.0,
+        "minimum_hz": 48.799287114691445,
+        "minimum_time_s": 85.9,
+        "below_48_8": true
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 100.0,
+        "minimum_hz": 49.13355387950628,
+        "minimum_time_s": 11.700000000000001,
+        "below_48_8": false
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 125.0,
+        "minimum_hz": 49.16347745763773,
+        "minimum_time_s": 14.75,
+        "below_48_8": false
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 150.0,
+        "minimum_hz": 49.18660868555878,
+        "minimum_time_s": 17.35,
+        "below_48_8": false
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 175.0,
+        "minimum_hz": 49.206372443462556,
+        "minimum_time_s": 19.6,
+        "below_48_8": false
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 200.0,
+        "minimum_hz": 49.2229973393689,
+        "minimum_time_s": 21.6,
+        "below_48_8": false
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 210.0,
+        "minimum_hz": 49.22933678480602,
+        "minimum_time_s": 22.400000000000002,
+        "below_48_8": false
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 225.0,
+        "minimum_hz": 49.23847512736086,
+        "minimum_time_s": 23.450000000000003,
+        "below_48_8": false
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 250.0,
+        "minimum_hz": 49.2519137481852,
+        "minimum_time_s": 25.1,
+        "below_48_8": false
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 275.0,
+        "minimum_hz": 49.264574634048465,
+        "minimum_time_s": 26.650000000000002,
+        "below_48_8": false
+      },
+      {
+        "case": "without_later_losses",
+        "with_second_loss": false,
+        "inertia_gva_s": 300.0,
+        "minimum_hz": 49.27611709542496,
+        "minimum_time_s": 28.150000000000002,
+        "below_48_8": false
+      }
+    ],
+    "extra_fast_response": {
+      "account": "operator_inputs as delivered",
+      "lfdd_disabled_in_search": true,
+      "protection_trigger_49_hz_included": true,
+      "horizon_180_s": {
+        "extra_fast_response_mw": 267.9443359375,
+        "base_minimum_without_lfdd_hz": 48.33156503619022,
+        "final_minimum_hz": 49.00002648724582,
+        "iterations": 13,
+        "converged": true
+      },
+      "horizon_85_s": {
+        "extra_fast_response_mw": 32.04345703125,
+        "base_minimum_without_lfdd_hz": 48.70569870259257,
+        "final_minimum_hz": 48.801419669872764,
+        "iterations": 13,
+        "converged": true
+      }
+    },
+    "rocof_conditional_experiment": {
+      "label": "model experiment",
+      "window_s": 0.5,
+      "window_start_after_first_loss_s": 0.728000000002794,
+      "threshold_hz_per_s": 0.125,
+      "rocof_loss_mw": 430.0,
+      "rocof_time_s": 1.0,
+      "rows": [
+        {
+          "inertia_gva_s": 100.0,
+          "average_rocof_hz_per_s": 0.2112675225896652,
+          "rocof_block_trips": true,
+          "minimum_hz": 48.79929739339201,
+          "minimum_time_s": 66.5,
+          "below_48_8": true
+        },
+        {
+          "inertia_gva_s": 125.0,
+          "average_rocof_hz_per_s": 0.17054373577282433,
+          "rocof_block_trips": true,
+          "minimum_hz": 48.79903666182748,
+          "minimum_time_s": 68.95,
+          "below_48_8": true
+        },
+        {
+          "inertia_gva_s": 150.0,
+          "average_rocof_hz_per_s": 0.1429780431757166,
+          "rocof_block_trips": true,
+          "minimum_hz": 48.79992407395952,
+          "minimum_time_s": 71.4,
+          "below_48_8": true
+        },
+        {
+          "inertia_gva_s": 175.0,
+          "average_rocof_hz_per_s": 0.12308164442131897,
+          "rocof_block_trips": false,
+          "minimum_hz": 49.23144854159479,
+          "minimum_time_s": 180.0,
+          "below_48_8": false
+        },
+        {
+          "inertia_gva_s": 200.0,
+          "average_rocof_hz_per_s": 0.10804533773054459,
+          "rocof_block_trips": false,
+          "minimum_hz": 49.23149411622793,
+          "minimum_time_s": 180.0,
+          "below_48_8": false
+        },
+        {
+          "inertia_gva_s": 210.0,
+          "average_rocof_hz_per_s": 0.10301139634329104,
+          "rocof_block_trips": false,
+          "minimum_hz": 49.231525988686,
+          "minimum_time_s": 180.0,
+          "below_48_8": false
+        },
+        {
+          "inertia_gva_s": 250.0,
+          "average_rocof_hz_per_s": 0.08682902890572564,
+          "rocof_block_trips": false,
+          "minimum_hz": 49.23177489667168,
+          "minimum_time_s": 180.0,
+          "below_48_8": false
+        },
+        {
+          "inertia_gva_s": 300.0,
+          "average_rocof_hz_per_s": 0.07257680498271668,
+          "rocof_block_trips": false,
+          "minimum_hz": 49.23247968222963,
+          "minimum_time_s": 180.0,
+          "below_48_8": false
+        }
+      ],
+      "trip_threshold_inertia_gva_s": 172.24298917855174,
+      "threshold_found": true,
+      "note": "the lost generation is fixed; the RoCoF block stays on line above the reported inertia threshold"
+    }
+  },
+  "verification": {
+    "analytic": [
+      {
+        "dt_s": 0.2,
+        "max_abs_error_hz": 2.525339937164972e-10,
+        "end_error_hz": 4.085620730620576e-12
+      },
+      {
+        "dt_s": 0.1,
+        "max_abs_error_hz": 1.567457275086781e-11,
+        "end_error_hz": 2.5579538487363607e-13
+      },
+      {
+        "dt_s": 0.05,
+        "max_abs_error_hz": 9.805489753489383e-13,
+        "end_error_hz": 2.1316282072803006e-14
+      }
+    ],
+    "step_halving": [
+      {
+        "dt_coarse_s": 0.2,
+        "dt_fine_s": 0.1,
+        "max_abs_diff_hz": 0.0026747691930424367
+      },
+      {
+        "dt_coarse_s": 0.1,
+        "dt_fine_s": 0.05,
+        "max_abs_diff_hz": 0.0011900160012885408
+      },
+      {
+        "dt_coarse_s": 0.05,
+        "dt_fine_s": 0.025,
+        "max_abs_diff_hz": 8.37005037368499e-06
+      }
+    ]
+  }
+}

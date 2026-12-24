@@ -1,0 +1,270 @@
+{
+  "outaged_branches": [
+    6,
+    17
+  ],
+  "stable": true,
+  "steps": 3,
+  "cascade_time_s": 1801.0,
+  "initial_load_mw": 3135.0,
+  "served_load_mw": 1879.1182175622546,
+  "load_shed_mw": 1255.8817824377454,
+  "load_shed_by_proportional_balancing_mw": 1255.8817824377459,
+  "generation_tripped_mw": 1255.8817824377456,
+  "tripped_branches": [
+    22,
+    14,
+    16,
+    20,
+    28,
+    10
+  ],
+  "events": [
+    {
+      "kind": "line_trip",
+      "time_s": 900.0,
+      "tripped_branches": [
+        22
+      ],
+      "tripped_branch_ids": [
+        {
+          "position": 22,
+          "from_bus": 14,
+          "to_bus": 16
+        }
+      ],
+      "cumulative_load_shed_mw": 0.0,
+      "cumulative_generation_tripped_mw": 0.0,
+      "islands": 1
+    },
+    {
+      "kind": "line_trip",
+      "time_s": 1800.0,
+      "tripped_branches": [
+        14,
+        16,
+        20,
+        28
+      ],
+      "tripped_branch_ids": [
+        {
+          "position": 14,
+          "from_bus": 9,
+          "to_bus": 12
+        },
+        {
+          "position": 16,
+          "from_bus": 10,
+          "to_bus": 12
+        },
+        {
+          "position": 20,
+          "from_bus": 12,
+          "to_bus": 23
+        },
+        {
+          "position": 28,
+          "from_bus": 16,
+          "to_bus": 19
+        }
+      ],
+      "cumulative_load_shed_mw": 0.0,
+      "cumulative_generation_tripped_mw": 0.0,
+      "islands": 1
+    },
+    {
+      "kind": "balance",
+      "time_s": 1800.0,
+      "tripped_branches": [],
+      "cumulative_load_shed_mw": 1010.6000000000001,
+      "cumulative_generation_tripped_mw": 1010.5999999999999,
+      "islands": 3
+    },
+    {
+      "kind": "line_trip",
+      "time_s": 1801.0,
+      "tripped_branches": [
+        10
+      ],
+      "tripped_branch_ids": [
+        {
+          "position": 10,
+          "from_bus": 7,
+          "to_bus": 8
+        }
+      ],
+      "cumulative_load_shed_mw": 1010.6000000000001,
+      "cumulative_generation_tripped_mw": 1010.5999999999999,
+      "islands": 3
+    },
+    {
+      "kind": "balance",
+      "time_s": 1801.0,
+      "tripped_branches": [],
+      "cumulative_load_shed_mw": 1255.8817824377459,
+      "cumulative_generation_tripped_mw": 1255.8817824377456,
+      "islands": 4
+    }
+  ],
+  "islands": [
+    {
+      "bus_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        14
+      ],
+      "generation_mw": 368.0,
+      "served_load_mw": 368.0,
+      "balance_mw": 0.0
+    },
+    {
+      "bus_ids": [
+        7
+      ],
+      "generation_mw": 54.71821756225426,
+      "served_load_mw": 54.71821756225426,
+      "balance_mw": 0.0
+    },
+    {
+      "bus_ids": [
+        12,
+        13,
+        19,
+        20,
+        23
+      ],
+      "generation_mw": 631.4000000000001,
+      "served_load_mw": 631.4000000000001,
+      "balance_mw": 0.0
+    },
+    {
+      "bus_ids": [
+        15,
+        16,
+        17,
+        18,
+        21,
+        22,
+        24
+      ],
+      "generation_mw": 825.0000000000001,
+      "served_load_mw": 825.0000000000002,
+      "balance_mw": -1.1368683772161603e-13
+    }
+  ],
+  "n_islands": 4,
+  "final_branch_flows_mw": {
+    "0": -8.557652233153668,
+    "1": 67.10157642258561,
+    "2": 97.0877674593902,
+    "3": 81.01208385686445,
+    "4": 68.95132029827596,
+    "5": 19.82106250395605,
+    "7": 61.5745392458723,
+    "8": 78.43823141370854,
+    "9": 33.22826533753365,
+    "11": -18.21673231767275,
+    "12": -26.699755905025334,
+    "13": 17.211703122376875,
+    "15": 33.74618410103477,
+    "18": 50.95788722341183,
+    "19": 3.430021861002912e-14,
+    "21": -58.878947368420995,
+    "23": -57.86739009271236,
+    "24": -96.97221212663955,
+    "25": -96.97221212663955,
+    "26": 0.0,
+    "27": -77.94122975515967,
+    "29": 0.2360527771058969,
+    "30": -78.17728253226565,
+    "31": -66.99821833718546,
+    "32": -66.99821833718546,
+    "33": -99.55000000000001,
+    "34": -99.55000000000001,
+    "35": -169.95000000000002,
+    "36": -169.95000000000002,
+    "37": -95.87335037912675
+  },
+  "conservation_max_mw": 5.4569682106375694e-12,
+  "balance_log": [
+    {
+      "kind": "load_shed",
+      "buses": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        13
+      ],
+      "mw": 1010.6000000000001,
+      "factor": 0.39795067318003097
+    },
+    {
+      "kind": "generation_tripped",
+      "buses": [
+        11,
+        12,
+        18,
+        19,
+        22
+      ],
+      "mw": 413.5999999999999,
+      "factor": 0.6042105263157895
+    },
+    {
+      "kind": "generation_tripped",
+      "buses": [
+        14,
+        15,
+        16,
+        17,
+        20,
+        21,
+        23
+      ],
+      "mw": 597.0,
+      "factor": 0.580168776371308
+    },
+    {
+      "kind": "load_shed",
+      "buses": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        13
+      ],
+      "mw": 245.28178243774573,
+      "factor": 0.6000504344629798
+    },
+    {
+      "kind": "generation_tripped",
+      "buses": [
+        6
+      ],
+      "mw": 245.28178243774573,
+      "factor": 0.18239405854084753
+    }
+  ]
+}

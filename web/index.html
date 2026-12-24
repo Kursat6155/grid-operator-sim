@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Keep the Lights On: a browser game about power grid frequency, cascades and storm repairs, built on the gridops teaching model.">
+    <title>Keep the Lights On — grid operator teaching game</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b5d85'/%3E%3Cpath d='M5 17h6l3-8 4 14 3-8h6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-kicker">Frequency, networks, storms</span>
+        <h1>Keep the Lights On</h1>
+      </div>
+      <div class="top-actions" role="group" aria-label="Simulation and display controls">
+        <button id="pause-btn" class="btn btn-secondary" type="button" disabled aria-pressed="false">Pause</button>
+        <div id="speed-controls" class="segmented" role="group" aria-label="Simulation speed">
+          <button class="seg-btn" type="button" data-speed="0.5" aria-pressed="false">Slow</button>
+          <button class="seg-btn" type="button" data-speed="1" aria-pressed="true">Normal</button>
+          <button class="seg-btn" type="button" data-speed="2" aria-pressed="false">Fast</button>
+        </div>
+        <button id="theme-btn" class="btn btn-secondary" type="button" aria-label="Change colour theme">Theme: Auto</button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div id="loading" class="panel loading" role="status">Loading the grid data…</div>
+
+      <section id="level-select" aria-labelledby="select-heading" hidden>
+        <div class="intro panel">
+          <p class="eyebrow">A teaching model, not an operational tool.</p>
+          <h2 id="select-heading">Why does frequency fall, and what does an operator do?</h2>
+          <p class="lead">
+            Run a two-minute demand-following shift, a 1,000 MW generator loss, the 180 s 9 August 2019 Great Britain event,
+            an overloaded RTS-24 network, and a changing storm week. Every level uses the same equations and exported data as the
+            Python package, with one goal and a result screen that explains what decided it.
+          </p>
+          <p class="small">
+            Supported by National Energy SO Open Data. IEEE RTS-24/79 data: IEEE Reliability Test System 1979
+            (IEEE Transactions on Power Apparatus and Systems, PAS-98(6), 2047–2054); network case from IEEE PES
+            Power Grid Library v23.07 (CC BY 4.0, © 1979 IEEE). No sound. No external fonts or libraries.
+          </p>
+        </div>
+
+        <div class="select-layout">
+          <div id="level-list" class="level-grid" aria-live="polite"></div>
+          <aside class="panel progress-panel" aria-labelledby="progress-heading">
+            <h2 id="progress-heading">Your progress</h2>
+            <p id="progress-summary" class="small">No levels completed yet.</p>
+            <p class="small">Progress is saved only in this browser using localStorage. Nothing is sent anywhere.</p>
+            <button id="reset-progress-btn" class="btn btn-danger-outline" type="button">Reset saved progress</button>
+            <div class="divider"></div>
+            <h3>How to play</h3>
+            <ul class="small-list">
+              <li>Each level has a one-sentence goal and a short three-step hint.</li>
+              <li>Use touch, mouse or keyboard: Tab moves between controls; Enter or Space activates them.</li>
+              <li><kbd>P</kbd> pauses or resumes. In Balance, <kbd>↑</kbd> and <kbd>↓</kbd> raise or lower the plant.</li>
+              <li>Open “Show equations” or the background panel for model details and docs.</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="player" aria-labelledby="level-title" hidden>
+        <div class="player-top">
+          <button id="back-btn" class="btn btn-secondary" type="button">← All levels</button>
+          <div class="player-title">
+            <span id="level-number" class="eyebrow"></span>
+            <h2 id="level-title" tabindex="-1"></h2>
+          </div>
+          <div class="player-meta">
+            <span id="seed-label" class="badge">Scenario 1</span>
+            <button id="new-storm-btn" class="btn btn-secondary btn-small" type="button">New scenario</button>
+            <span id="clock-label" class="clock-label" aria-live="off">Clock: 2x real time</span>
+            <span id="time-readout" class="time-readout" aria-live="off">0.0 s</span>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true"><div id="progress-bar-inner" class="progress-fill"></div></div>
+        <p id="level-goal" class="goal"></p>
+
+        <div class="stage-layout">
+          <div class="stage-main">
+            <div id="stage-readout" class="readout-row" aria-live="off"></div>
+            <div id="stage-visual" class="panel visual-panel"></div>
+            <div id="result-slot"></div>
+            <div id="controls-slot" class="panel controls-panel"></div>
+          </div>
+          <aside class="stage-side">
+            <section id="ideas-slot" class="panel"></section>
+            <section id="docs-slot" class="panel"></section>
+            <div id="equations-slot"></div>
+            <section id="briefing-slot" class="panel"></section>
+          </aside>
+        </div>
+      </section>
+
+      <div id="live-status" class="sr-only" aria-live="polite"></div>
+    </main>
+
+    <footer class="footer">
+      <p><strong>A teaching model, not an operational tool.</strong></p>
+      <p>
+        Supported by National Energy SO Open Data. IEEE Reliability Test System 1979 (IEEE Transactions on Power
+        Apparatus and Systems, PAS-98(6), 2047–2054); network data from IEEE PES Power Grid Library v23.07,
+        CC BY 4.0, © 1979 IEEE.
+      </p>
+      <p>
+        Built on the <code>gridops</code> Python teaching package. Read the
+        <a href="https://github.com/Kursat6155/grid-operator-sim/tree/main/docs">documentation</a>.
+        Author: Kürşat Deniz (<a href="https://github.com/Kursat6155">GitHub</a>,
+        <a href="https://kursatdeniz.me">kursatdeniz.me</a>). MIT licence.
+      </p>
+    </footer>
+
+    <script type="module" src="./js/ui/main.js"></script>
+  </body>
+</html>
