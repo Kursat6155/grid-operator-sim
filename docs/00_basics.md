@@ -67,9 +67,7 @@ Take $E = 210$ GVA.s, $f_0 = 50$ Hz and $L = 1000$ MW. Immediately after the
 loss, $P_{\mathrm{response}} = 0$ and $f \approx f_0$, so
 
 $$
-\frac{df}{dt} = -\frac{f_0 L}{2E}
-= -\frac{50\times 1000}{2\times 210000}
-= -0.119\ \mathrm{Hz/s}.
+\frac{df}{dt} = -\frac{f_0 L}{2E} = -\frac{50\times 1000}{2\times 210000} = -0.119\ \mathrm{Hz/s}.
 $$
 
 This is the initial slope with no response and no demand effect. It is one of
@@ -112,8 +110,7 @@ $0.18 + 0.08 + 0.02 = 0.28$. For one hour, LOLE is 0.28 h and expected energy
 not supplied is
 
 $$
-\mathrm{EENS} = 0.18\times 20 + 0.08\times 70 + 0.02\times 120
-= 11.6\ \mathrm{MWh}.
+\mathrm{EENS} = 0.18\times 20 + 0.08\times 70 + 0.02\times 120 = 11.6\ \mathrm{MWh}.
 $$
 
 The full convolution method and the 8,736-hour RTS benchmark are in

@@ -42,8 +42,7 @@ The loss-of-load probability is $0.02 + 0.08 + 0.18 = 0.28$, so for a
 one-hour period LOLE is 0.28 h and
 
 $$
-\mathrm{EENS} = 0.02\times 120 + 0.08\times 70 + 0.18\times 20
-= 2.4 + 5.6 + 3.6 = 11.6\ \mathrm{MWh}.
+\mathrm{EENS} = 0.02\times 120 + 0.08\times 70 + 0.18\times 20 = 2.4 + 5.6 + 3.6 = 11.6\ \mathrm{MWh}.
 $$
 
 This is the same result as the short example in `00_basics.md`, written as a

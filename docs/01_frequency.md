@@ -65,9 +65,7 @@ one state for each static block. With inertia $E$ in MVA.s (the input is in
 GVA.s and multiplied by 1000), the balance in MW is
 
 $$
-\frac{2E}{f_0}\frac{df}{dt}
-= P_{\mathrm{dyn}} + P_{\mathrm{enh}} + \sum_j P_{\mathrm{static},j} + P_{\mathrm{LFDD}}
-- L(t) + D(f_0 - f).
+\frac{2E}{f_0}\frac{df}{dt} = P_{\mathrm{dyn}} + P_{\mathrm{enh}} + \sum_j P_{\mathrm{static},j} + P_{\mathrm{LFDD}} - L(t) + D(f_0 - f).
 $$
 
 Demand damping is scaled from the published figure of 350 MW at 49.5 Hz for
