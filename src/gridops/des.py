@@ -505,7 +505,7 @@ def simulate_grid(
                     token=schedule_counter,
                 )
             else:
-                deadline = overload_start[pos] + duration_s / 3600.0
+                deadline = max(now_h, overload_start[pos] + duration_s / 3600.0)
                 old_deadline = overload_deadline.get(pos)
                 if old_deadline is None or abs(deadline - old_deadline) > 1e-12:
                     overload_deadline[pos] = deadline

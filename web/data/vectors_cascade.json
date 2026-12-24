@@ -187,7 +187,7 @@
      21,
      6
     ],
-    "cascade_time_s": 1.0,
+    "cascade_time_s": 60.0,
     "n_islands": 2,
     "served_load_mw": 1826.9999999999998,
     "line_events": [
@@ -198,7 +198,7 @@
       ]
      },
      {
-      "time_s": 1.0,
+      "time_s": 60.0,
       "tripped_branches": [
        6
       ]
@@ -261,7 +261,7 @@
      20,
      6
     ],
-    "cascade_time_s": 1.0,
+    "cascade_time_s": 60.0,
     "n_islands": 2,
     "served_load_mw": 1826.9999999999998,
     "line_events": [
@@ -272,7 +272,7 @@
       ]
      },
      {
-      "time_s": 1.0,
+      "time_s": 60.0,
       "tripped_branches": [
        6
       ]

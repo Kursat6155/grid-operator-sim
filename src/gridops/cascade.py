@@ -32,6 +32,8 @@ class CascadeConfig:
     above_long_time_s: float = 60.0
     above_short_time_s: float = 1.0
     balance_tol_mw: float = 1e-6
+    # A flow this close to a rating (1 kW) counts as on the rating, not above it.
+    overload_tol_mw: float = 1e-3
     max_cascade_steps: int = 200
 
 
@@ -47,11 +49,12 @@ def overload_duration_s(
     config: CascadeConfig = DEFAULT_CASCADE_CONFIG,
 ) -> float | None:
     """Return overload time to trip for a line flow, or None if not overloaded."""
-    if abs_flow_mw > rate_c > 0.0:
+    flow = abs_flow_mw - config.overload_tol_mw
+    if flow > rate_c > 0.0:
         return config.above_short_time_s
-    if abs_flow_mw > rate_b > 0.0:
+    if flow > rate_b > 0.0:
         return config.above_long_time_s
-    if abs_flow_mw > rate_a > 0.0:
+    if flow > rate_a > 0.0:
         return config.above_continuous_s
     return None
 
@@ -227,7 +230,9 @@ def simulate_cascade(
         if not deadlines:
             stable = True
             break
-        next_time = min(deadlines.values())
+        # A line whose loading jumps to a higher tier may already have used up the
+        # shorter limit. It then trips now; the clock never runs backwards.
+        next_time = max(current_time, min(deadlines.values()))
         tripping = sorted(
             pos for pos, deadline in deadlines.items() if deadline <= next_time + 1e-9
         )

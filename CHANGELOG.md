@@ -42,3 +42,6 @@
   a tolerance-based export check in CI.
 - `docs/05_the_game.md` with the mapping from each level to the model, the
   fairness numbers, simplifications and exercises.
+- Overload timers: a line whose loading jumps to a higher tier trips at the
+  current time at the earliest, and a flow within 1 kW of a rating counts as on
+  the rating. Tests cover both rules.

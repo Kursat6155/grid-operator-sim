@@ -362,6 +362,7 @@ def export_network() -> dict:
             "above_long_time_s": cascade.DEFAULT_CASCADE_CONFIG.above_long_time_s,
             "above_short_time_s": cascade.DEFAULT_CASCADE_CONFIG.above_short_time_s,
             "balance_tol_mw": cascade.DEFAULT_CASCADE_CONFIG.balance_tol_mw,
+            "overload_tol_mw": cascade.DEFAULT_CASCADE_CONFIG.overload_tol_mw,
             "max_cascade_steps": cascade.DEFAULT_CASCADE_CONFIG.max_cascade_steps,
         },
         "base_dispatch": base_dispatch,

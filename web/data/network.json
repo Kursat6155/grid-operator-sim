@@ -1319,6 +1319,7 @@
   "above_long_time_s": 60.0,
   "above_short_time_s": 1.0,
   "balance_tol_mw": 1e-06,
+  "overload_tol_mw": 0.001,
   "max_cascade_steps": 200
  },
  "base_dispatch": {
@@ -1639,7 +1640,7 @@
    "n_tripped_extra": 2,
    "tripped_branch_ids": "22;7",
    "n_islands": 2,
-   "cascade_time_s": 1.0
+   "cascade_time_s": 60.0
   },
   {
    "rank": 4,
@@ -1665,7 +1666,7 @@
    "n_tripped_extra": 2,
    "tripped_branch_ids": "21;7",
    "n_islands": 2,
-   "cascade_time_s": 1.0
+   "cascade_time_s": 60.0
   },
   {
    "rank": 6,

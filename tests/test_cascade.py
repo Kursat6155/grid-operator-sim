@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import itertools
+
 import pytest
 
 from gridops import cascade, data, network
@@ -87,3 +89,25 @@ def test_cascade_example_event_sequence():
     balance_events = [e for e in result["events"] if e["kind"] == "balance"]
     assert len(balance_events) >= 2
     assert all(e["time_s"] > 0 for e in result["events"] if e["kind"] == "line_trip")
+
+
+def test_cascade_clock_never_runs_backwards_for_any_double_outage():
+    case = network.parse_matpower(data.load_matpower_text())
+    operation = cascade.base_operation(case, load_scale=1.0)
+    for pair in itertools.combinations(range(len(case.branches)), 2):
+        result = cascade.simulate_cascade(
+            case,
+            generation_by_bus_mw=operation["generation_by_bus_mw"],
+            load_by_bus_mw=operation["load_by_bus_mw"],
+            outaged_branches=pair,
+        )
+        times = [event["time_s"] for event in result["events"]]
+        assert times == sorted(times), pair
+
+
+def test_flow_on_a_rating_is_not_an_overload():
+    ratings = {"rate_a": 175.0, "rate_b": 208.0, "rate_c": 220.0}
+    assert cascade.overload_duration_s(175.0 + 4e-12, **ratings) is None
+    assert cascade.overload_duration_s(175.1, **ratings) == 900.0
+    assert cascade.overload_duration_s(208.0 + 1e-9, **ratings) == 900.0
+    assert cascade.overload_duration_s(220.1, **ratings) == 1.0

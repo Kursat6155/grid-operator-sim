@@ -100,7 +100,7 @@
       "load_shed_fraction": 0.358947,
       "n_tripped_extra": 2,
       "tripped_branch_ids": "22;7",
-      "cascade_time_s": 1.0,
+      "cascade_time_s": 60.0,
       "n_islands": 2
     },
     {
@@ -124,7 +124,7 @@
       "load_shed_fraction": 0.358947,
       "n_tripped_extra": 2,
       "tripped_branch_ids": "21;7",
-      "cascade_time_s": 1.0,
+      "cascade_time_s": 60.0,
       "n_islands": 2
     },
     {

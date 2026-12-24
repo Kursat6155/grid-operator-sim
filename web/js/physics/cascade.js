@@ -148,6 +148,8 @@ export function simulateCascade(network, params) {
     for (const deadline of deadlines.values()) {
       if (deadline < nextTime) nextTime = deadline;
     }
+    // A timer that is already used up trips now; the clock never runs backwards.
+    nextTime = Math.max(currentTime, nextTime);
     const tripping = [];
     for (const [pos, deadline] of deadlines.entries()) {
       if (deadline <= nextTime + 1e-9) tripping.push(pos);

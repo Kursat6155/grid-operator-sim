@@ -5,6 +5,7 @@ export const DEFAULT_CASCADE_CONFIG = Object.freeze({
   above_long_time_s: 60.0,
   above_short_time_s: 1.0,
   balance_tol_mw: 1e-6,
+  overload_tol_mw: 1e-3,
   max_cascade_steps: 200,
 });
 
@@ -15,9 +16,10 @@ export function overloadDurationS(absFlowMw, params) {
     rate_c,
     config = DEFAULT_CASCADE_CONFIG,
   } = params;
-  if (absFlowMw > rate_c && rate_c > 0.0) return config.above_short_time_s;
-  if (absFlowMw > rate_b && rate_b > 0.0) return config.above_long_time_s;
-  if (absFlowMw > rate_a && rate_a > 0.0) return config.above_continuous_s;
+  const flow = absFlowMw - Number(config.overload_tol_mw ?? 1e-3);
+  if (flow > rate_c && rate_c > 0.0) return config.above_short_time_s;
+  if (flow > rate_b && rate_b > 0.0) return config.above_long_time_s;
+  if (flow > rate_a && rate_a > 0.0) return config.above_continuous_s;
   return null;
 }
 
@@ -28,13 +30,14 @@ export function overloadTier(absFlowMw, params) {
     rate_c,
     config = DEFAULT_CASCADE_CONFIG,
   } = params;
-  if (absFlowMw > rate_c && rate_c > 0.0) {
+  const flow = absFlowMw - Number(config.overload_tol_mw ?? 1e-3);
+  if (flow > rate_c && rate_c > 0.0) {
     return { tier: "short", limit_s: config.above_short_time_s, label: "short-time emergency" };
   }
-  if (absFlowMw > rate_b && rate_b > 0.0) {
+  if (flow > rate_b && rate_b > 0.0) {
     return { tier: "long", limit_s: config.above_long_time_s, label: "long-time emergency" };
   }
-  if (absFlowMw > rate_a && rate_a > 0.0) {
+  if (flow > rate_a && rate_a > 0.0) {
     return { tier: "continuous", limit_s: config.above_continuous_s, label: "continuous rating" };
   }
   return null;

@@ -190,7 +190,9 @@ time depends on the tier:
 - above `rateC`: trips after 1 s.
 
 The timers are latched from the start of the overload; if a line falls back
-below `rateA` before its deadline, the timer is cancelled. When several lines
+below `rateA` before its deadline, the timer is cancelled. If its loading
+jumps to a higher tier after the shorter limit has already passed, it trips at
+once. A flow within 1 kW of a rating counts as on the rating. When several lines
 reach their deadline together they trip together. After each topology
 change, connected components are found with a simple graph search. Each
 island is balanced separately:
@@ -241,9 +243,9 @@ many severe pairs; branch 18 is 11-13 and branch 21 is 12-23.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Annual peak | 1 | 7+21 | 1023.0 | 35.89% | 3 | 23, 22, 28 | 901.0 | 3 |
 | Annual peak | 2 | 7+22 | 1023.0 | 35.89% | 3 | 23, 21, 28 | 901.0 | 3 |
-| Annual peak | 3 | 21+23 | 1023.0 | 35.89% | 2 | 22, 7 | 1.0 | 2 |
+| Annual peak | 3 | 21+23 | 1023.0 | 35.89% | 2 | 22, 7 | 60.0 | 2 |
 | Annual peak | 4 | 21+26 | 1023.0 | 35.89% | 3 | 23, 22, 28 | 901.0 | 3 |
-| Annual peak | 5 | 22+23 | 1023.0 | 35.89% | 2 | 21, 7 | 1.0 | 2 |
+| Annual peak | 5 | 22+23 | 1023.0 | 35.89% | 2 | 21, 7 | 60.0 | 2 |
 | Annual peak | 6 | 22+26 | 1023.0 | 35.89% | 3 | 23, 21, 28 | 901.0 | 3 |
 | Annual peak | 7 | 21+22 | 1023.0 | 35.89% | 5 | 23, 2, 6, 7, 26 | 2.0 | 4 |
 | Annual peak | 8 | 25-1+25-2 | 767.0 | 26.91% | 1 | 27 | 1.0 | 2 |
