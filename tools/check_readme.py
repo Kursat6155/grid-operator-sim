@@ -817,7 +817,7 @@ def check_headline_numbers() -> None:
         (doc4, "121.36", "ordinary O1 cost"),
         (doc4, "0.923", "ordinary O2-O1 cost difference"),
         (doc4, "524.4", "storm 100x O2-O1 EENS saving"),
-        (doc4, "1324.3", "crew sensitivity one crew"),
+        (doc4, "1322.3", "crew sensitivity one crew"),
         (doc_api, "simulate_frequency", "frequency API"),
         (doc_api, "StaticBlock", "static block API"),
         (doc_api, "calibrate_lags", "calibration API"),

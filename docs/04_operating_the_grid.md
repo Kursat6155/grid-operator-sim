@@ -429,9 +429,9 @@ More line crews reduce queuing, repair time and unserved energy:
 <!-- table:des_crew_end -->
 
 With one crew, total waiting time averages about 129 h per storm week under
-FCFS and EENS is 1,324 MWh/week; with four crews waiting falls to 0.8 h and
+FCFS and EENS is 1,322 MWh/week; with four crews waiting falls to 0.8 h and
 EENS to 888 MWh/week. The largest-relief rule is close to FCFS at one crew
-(1,307 MWh/week), slightly worse at two crews (978), and identical at four
+(1,305 MWh/week), slightly worse at two crews (978), and identical at four
 when queues are rare. This is a property of the stated relief heuristic,
 not a general statement about priority rules.
 
@@ -540,7 +540,7 @@ resamples, so the 20x break-even is the least certain.
    100x severity because the preventive dispatch stays secure when several
    outages overlap.
 6. Four crews reduces EENS to about 888 MWh/week and total waiting to about
-   0.8 h in this sample, compared with 1,324 MWh/week and 129 h for one crew.
+   0.8 h in this sample, compared with 1,322 MWh/week and 129 h for one crew.
    The choice balances the extra crew cost, which is not modelled here.
 7. The expensive unit can ramp up by only 0.67 MW in 60 s, so with the line
    limited to `rateB` 49.2 MW it can serve only 49.2 MW on the line and the
