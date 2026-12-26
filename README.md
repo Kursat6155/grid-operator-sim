@@ -9,6 +9,13 @@ adequacy, DC/AC power flow, cascading line outages and a year of
 discrete-event operation with repair crews and operator policies, all from
 first principles with open data.
 
+**[▶ Play the browser game: Keep the Lights On](https://kursat6155.github.io/grid-operator-sim/)** (free, no sign-up)
+
+[![One overloaded line trips, two more follow, and 307 MW of demand is cut](docs/img/game.gif)](https://kursat6155.github.io/grid-operator-sim/)
+
+*Level 4 with nobody acting: one overloaded line trips, two more follow, and
+307 MW of demand (10.8%) is cut. Can you stop it?*
+
 ## What it does and what it finds
 
 What does it take to keep a power grid alive when things break? This package
@@ -38,15 +45,12 @@ not a claim to be the first or the only such model.
   avoids 155.9 MWh in a single week, and it pays for itself if such weeks
   occur more often than about 0.68 times per year.
 
-## Browser game
+## About the browser game
 
-**Keep the Lights On** is a browser game on the same equations and exported
-data: <https://kursat6155.github.io/grid-operator-sim/>. It has five scored
-levels (demand balance, a 1,000 MW loss, 9 August 2019, the RTS-24 network and
-a storm week) plus a free sandbox, with plain HTML, CSS and ES modules, no
-build step, no libraries and no sound.
-
-![Keep the Lights On browser game, level 4 network during play](docs/img/game.png)
+The game uses the same equations and exported data as the Python package. It
+has five scored levels (demand balance, a 1,000 MW loss, 9 August 2019, the
+RTS-24 network and a storm week) plus a free sandbox. It is plain HTML, CSS and
+ES modules, with no build step, no libraries and no sound.
 
 How each level maps to the Python model, the fairness numbers from the
 headless tests and what is simplified are in

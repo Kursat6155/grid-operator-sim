@@ -910,14 +910,14 @@ def check_game_docs_and_package() -> None:
             raise AssertionError(f"missing game documentation value: {token!r}")
     for token in [
         "https://kursat6155.github.io/grid-operator-sim/",
-        "docs/img/game.png",
+        "docs/img/game.gif",
         "docs/05_the_game.md",
     ]:
         if token not in readme:
             raise AssertionError(f"README is missing browser-game entry: {token!r}")
     shot = DOCS / "img" / "game.png"
     if not shot.exists() or shot.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
-        raise AssertionError("docs/img/game.png is missing or not a PNG")
+        raise AssertionError("docs/img/game.gif is missing or not a PNG")
     if "prune web" not in manifest:
         raise AssertionError("MANIFEST.in must prune web/ from the package")
     if 'where = ["src"]' not in pyproject:
