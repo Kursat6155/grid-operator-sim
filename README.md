@@ -298,6 +298,7 @@ grid-operator-sim/
 - [power-systems-notebooks](https://github.com/Kursat6155/power-systems-notebooks): load flow, short circuit, economic dispatch and reliability from first principles, in five notebooks.
 - [microgrid-energy-manager](https://github.com/Kursat6155/microgrid-energy-manager): rules, optimisation and reinforcement learning compared on one microgrid and one unseen year.
 - [pde-lab](https://github.com/Kursat6155/pde-lab): heat and wave equations from hand calculation to a buried power cable.
+- [guard-the-grid](https://github.com/Kursat6155/guard-the-grid): stop false meter readings that no alarm can see, at the lowest possible price
 
 All projects by topic: [topic explorer](https://kursat6155.github.io/strategos-portfolio/).
 
