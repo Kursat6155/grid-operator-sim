@@ -299,6 +299,7 @@ grid-operator-sim/
 - [microgrid-energy-manager](https://github.com/Kursat6155/microgrid-energy-manager): rules, optimisation and reinforcement learning compared on one microgrid and one unseen year.
 - [pde-lab](https://github.com/Kursat6155/pde-lab): heat and wave equations from hand calculation to a buried power cable.
 - [guard-the-grid](https://github.com/Kursat6155/guard-the-grid): stop false meter readings that no alarm can see, at the lowest possible price
+- [fewer-lines-more-power](https://github.com/Kursat6155/fewer-lines-more-power): switch off power lines and deliver more, with a proven maximum
 
 All projects by topic: [topic explorer](https://kursat6155.github.io/strategos-portfolio/).
 
