@@ -7,6 +7,7 @@ export const BASE_CLOCK_RATES = Object.freeze({
   aug9: 2.0,
   network: 20.0,
   storm: 4.0,
+  apr28: 1.0,
   sandbox: 2.0,
 });
 

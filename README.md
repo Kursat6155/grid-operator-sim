@@ -9,7 +9,7 @@ adequacy, DC/AC power flow, cascading line outages and a year of
 discrete-event operation with repair crews and operator policies, all from
 first principles with open data.
 
-**[▶ Play the browser game: Keep the Lights On](https://kursat6155.github.io/grid-operator-sim/)** (free, no sign-up)
+**[▶ Play the browser game: Keep the Lights On](https://kursat6155.github.io/grid-operator-sim/)** (free, no sign-up). New level: the 28 April 2025 overvoltage cascade.
 
 [![One overloaded line trips, two more follow, and 307 MW of demand is cut](docs/img/game.gif)](https://kursat6155.github.io/grid-operator-sim/)
 
@@ -44,13 +44,20 @@ not a claim to be the first or the only such model.
   generation shortage, not from lines. With 50 times the usual line failure rate it
   avoids 155.9 MWh in a single week, and it pays for itself if such weeks
   occur more often than about 0.68 times per year.
+- **Voltage:** in a small teaching model of the 28 April 2025 overvoltage
+  cascade in Spain and Portugal, a reactor command given at 15 s saves the
+  system and the same command at 20 s loses all 5.01 GW, although the voltage
+  still looks normal. When the assumed numbers are varied over 500 cases, the
+  cascade share is 56.0% with no action, 44.6% with that early command and
+  1.4% when half of the plants control voltage.
 
 ## About the browser game
 
 The game uses the same equations and exported data as the Python package. It
-has five scored levels (demand balance, a 1,000 MW loss, 9 August 2019, the
-RTS-24 network and a storm week) plus a free sandbox. It is plain HTML, CSS and
-ES modules, with no build step, no libraries and no sound.
+has six scored levels (demand balance, a 1,000 MW loss, 9 August 2019, the
+RTS-24 network, a storm week and the 28 April 2025 overvoltage cascade) plus a
+free sandbox. It is plain HTML, CSS and ES modules, with no build step, no
+libraries and no sound.
 
 How each level maps to the Python model, the fairness numbers from the
 headless tests and what is simplified are in
@@ -226,6 +233,10 @@ print(round(result["load_shed_mw"], 1))                 # 68.0
 - **Data limitations.** Two events are a small validation set; the frequency
   trace is sampled once per second and some report values are estimates.
   Sources, licences and neutral-treatment notes are in `docs/data.md`.
+- **Voltage model.** The 28 April 2025 page is a frozen two-bus teaching
+  model with chosen trip thresholds and assumed electrical parameters; matching
+  the three reported trip times is not validation, and it omits the full
+  network, voltage dynamics and protection details.
 
 Full details, worked examples, figures and limitations are in `docs/`.
 
@@ -243,10 +254,13 @@ Full details, worked examples, figures and limitations are in `docs/`.
 5. [docs/04_operating_the_grid.md](docs/04_operating_the_grid.md) - event
    queue and crew hand examples, operator policies, crews, adequacy check,
    ordinary-year and storm-week results.
-6. [docs/data.md](docs/data.md) - sources, processing and data limitations.
-7. [docs/05_the_game.md](docs/05_the_game.md) - the browser game: level
+6. [docs/06_voltage_and_28_april.md](docs/06_voltage_and_28_april.md) -
+   overvoltage cascade model, two-bus hand example, 28 April 2025 event
+   slides, results, robustness and limits.
+7. [docs/data.md](docs/data.md) - sources, processing and data limitations.
+8. [docs/05_the_game.md](docs/05_the_game.md) - the browser game: level
    mappings, fairness tests, simplifications and exercises.
-8. [docs/api.md](docs/api.md) - public API reference.
+9. [docs/api.md](docs/api.md) - public API reference.
 
 Prerequisites: secondary-school algebra for the basics, frequency and
 adequacy pages; matrices and linear programming for the network, cascade and
@@ -319,7 +333,7 @@ If you use this software, cite it as below or use `CITATION.cff`:
   author  = {Deniz, Kürşat},
   title   = {grid-operator-sim},
   year    = {2026},
-  version = {0.1.0},
+  version = {0.2.0},
   license = {MIT},
   url     = {https://github.com/Kursat6155/grid-operator-sim}
 }

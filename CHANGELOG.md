@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.0 - 2026-12-29
+
+- Frozen two-bus voltage model in `gridops.voltage`: upper-root formula,
+  bisection with voltage-dependent reactive power, manual and automatic
+  reactors, protection thresholds, group trip timers and a 90 s cascade
+  simulation.
+- Voltage study `examples/run_voltage_study.py` and
+  `results/voltage_results.json`: measures (no action, voltage control,
+  protection review, automatic reactors and manual commands), latest safe
+  manual command time, and 500-case seeded robustness study with two figures.
+- `docs/06_voltage_and_28_april.md` with the two-bus hand example, event
+  slide references, model choices, results, robustness, limits and exercises;
+  README, API reference, tests and release metadata updated to 0.2.0.
+- Browser game level 6 "28 April 2025": `web/js/physics/voltage.js` ported
+  from `gridops.voltage`, exported `web/data/vectors_voltage.json` with the
+  model parameters and 12 study measures at 1 s spacing, and the level rules
+  in `web/js/game/apr28.js` (600-unit pre-start budget, free reactor commands
+  during the run, win at 355 MW lost or less within budget). The screen has a
+  400-450 kV chart with 420 and 435 kV limits, clock time labels, trip markers
+  and reported ticks, live MW readouts, result explanations and the teaching
+  disclaimer with links to the ENTSO-E briefing and `docs/06`.
+- Documentation, home page, progress counts and tests updated for six scored
+  levels and the level 6 pre-start plan table in `docs/05_the_game.md`.
+
 ## 0.1.0 - 2026-12-24
 
 - One-machine frequency model with dynamic, enhanced, multiple latched static
@@ -33,7 +57,7 @@
   trade-off figure and repositioned frequency figure labels.
 - Tests, figures, teaching pages, data documentation and an automated check
   of documented numbers against results.
-- Browser game "Keep the Lights On" in `web/`: five scored levels and a free
+- Browser game "Keep the Lights On" in `web/`: scored levels and a free
   sandbox on the same frequency, network, cascade and operator data as the
   Python package, playable with mouse, touch or keyboard, with light and dark
   themes and progress stored only in the browser.

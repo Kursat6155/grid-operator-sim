@@ -648,7 +648,7 @@ test("design presentation checks: mobile header, chart text, legend match, no fi
     assert.ok(!hintsBlock.includes(banned), `hints contain ${banned}`);
   }
   const perLevel = hintsBlock.split(/\n  [a-z0-9]+: \[/).slice(1);
-  assert.equal(perLevel.length, 5);
+  assert.equal(perLevel.length, 6);
   for (const block of perLevel) {
     const body = block.slice(0, block.indexOf("]"));
     const count = (body.match(/"/g) || []).length / 2;

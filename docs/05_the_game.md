@@ -27,18 +27,26 @@ network data from IEEE PES Power Grid Library v23.07, CC BY 4.0, (c) 1979 IEEE.
 | 3 9 August 2019 | `gridops.gb2019` and `gridops.frequency`: July calibration lags (2.0 s dynamic, 0.5 s enhanced), 9 August operator figures, static blocks and LFDD | 0-180 s, 210 GVA.s base inertia, delivered response, recorded trace revealed with the clock; choose extra inertia, extra fast response and pumped-storage start delay | The operator figures account is partly circular: its -430 MW RoCoF loss, -100 MW drift and -200 MW protection effect were inferred from the same frequency trace. Pumped storage is a constant MW step at the chosen delay, with no ramp or energy limit. |
 | 4 The network | `gridops.network` and `gridops.cascade`: DC power flow with islands, 900 s / 60 s / 1 s overload timer tiers, proportional island balancing | RTS-24 network, line 6-10 out at t = 0, a seeded second failure on line 14 or 15 at 10-16 s, 10 MW actions and 5 MW/s generator ramp | The initial dispatch is a synthetic feasible RTS-24 dispatch chosen to overload line 1-2; it is not a historic operating day. The 10 MW action cap and 5 MW/s ramp are game rules. |
 | 5 Storm week | `gridops.operators.OperatorModel` exported for all 64 subsets of six candidate lines at five load levels, with `gridops.cascade.simulate_cascade` | 168 h week; three seeded failures; exported cheapest (O1) and safe-after-one-failure (O2) dispatches; repair queue, one or two crews, repair durations 1.4-2.2 times the branch mean plus 1 h travel; $200,000 second crew | Only three of the six candidate lines fail in a week. Load is mapped to the nearest of five exported load factors (0.50, 0.625, 0.75, 0.875, 1.0). Each failure runs a real cascade from the dispatch in force; load lost stays lost for 1 h while overload-tripped lines return, then the dispatch for the new outage set applies. Policy changes are limited to once per day. O2 is exported with its N-1 limit 1% inside the continuous rating so one non-islanding failure sheds no load, which is slightly stricter than the Python default. |
+| 6 28 April 2025 | `gridops.voltage`: two-bus overvoltage cascade, bisection voltage solve, automatic and manual reactors, trip timers | 90 s from 12:32:00; voltage chart 400-450 kV with 420 and 435 kV limits and reported trip ticks; 600-unit budget for voltage control 0-50% (10 per %), protection review (400) and automatic reactors 0-2 (150 each); up to four free reactor commands during the run, each arriving 60 s later; win at no more than 355 MW lost and within budget | Thresholds, five later groups, electrical parameters, the 60 s command delay and the score weights are teaching choices. The first three thresholds are chosen so model trips fall near the reported 57, 76 and 77 s; that agreement is not validation. |
 | Sandbox | `gridops.frequency` with the same response blocks and LFDD model | Sliders for inertia, demand, loss, dynamic/enhanced/static reserve and automatic demand cut | No score; the whole 120 s response updates after each slider change. |
 
 All levels have a one-sentence goal, at most three hint steps, a live picture
 with an optional equations panel, and a result screen with a sentence explaining
 what decided the result and a link to the matching repository documentation.
+Level 6 always shows its teaching-model disclaimer with a link to the ENTSO-E
+presentation and to `docs/06_voltage_and_28_april.md`, and its result adds plain
+sentences for what happened, why losing a plant raised the voltage and one
+thing to try.
 The level 5 map also shows failed lines, lines under repair and loading; the
 timeline below it staggers failures that occur within a few hours.
 
 Every scored level writes separate, true result sentences for a win, a loss and
 a tie. A loss in levels 2 and 3 names the limit that was missed, a loss in
-level 4 says which extra line tripped or how much load was shed, and a loss in
-level 5 never claims a win over either comparison operator.
+level 4 says which extra line tripped or how much load was shed, a loss in
+level 5 never claims a win over either comparison operator, and a loss in
+level 6 names the lost MW or the budget overrun. If a level 6 loss followed a
+command sent after 16.1 s, the result says the voltage still looked normal
+when the deadline passed.
 
 The level 4 clock is adaptive through the pure function
 `networkClockRate(view)`: it runs at 4x real time until the second line failure
@@ -66,6 +74,8 @@ constraints. Current checks:
   three island cases.
 - **Cascades:** 65 N-2 branch-outage outcomes agree with Python, including load
   shed, generation tripped, extra trips, event times and islands.
+- **Voltage vectors:** all 12 study measures agree with Python at every stored
+  second within 1e-6 kV, with identical trip times, lost MW and reactor counts.
 - **Storm failure cases:** 30 exported O1/O2 failure cascades agree with Python
   `cascade.simulate_cascade` within 1e-6 MW on load shed, generation tripped,
   served load, event times and islands. Across all 880 non-islanding single
@@ -89,10 +99,61 @@ fair reference.
 | 3 9 August 2019 | 20/20, score 100 | 49 of 225 sampled affordable choices win (21.8%); do nothing 0/20 |
 | 4 The network | 20/20, mean score 89.0 | 1 or 2 actions win 0/20; two actions never clear the worst second failure |
 | 5 Storm week | 31/40 online reference wins (77.5%), mean score 80.3, mean total cost $5.78M | Always-cheapest best on 9/40 seeds; always-safe best on 31/40; repair order changes the result on 16/40; do nothing wins 0/40; random plans win 14/200 (7.0%) |
+| 6 28 April 2025 | Protection review wins (score 90); 50% voltage control wins (score 88) | 19 of 36 plans without commands are within 600 units and 18 win; do nothing loses 5,010 MW; four reactor commands at 15 s win (score 75) and at 20 s lose |
 
 For level 5 the fair target is 60-90% wins over 40 seeds, no do-nothing wins and
 at most 25% wins for random plans; the measured values are inside those bounds.
 The result screen still reports score out of 100 for every seed.
+
+### Level 6 pre-start plans
+
+Before 12:32:00 the 36 combinations of voltage control (0-50% in 10% steps),
+protection review (off or on) and automatic reactors (0, 1 or 2) cost between
+0 and 1,200 teaching units. Nineteen plans fit the 600-unit budget and 18 of
+them win without any reactor command during the run. The only affordable plan
+that loses is the all-zero default, which loses all 5,010 MW. Plans above 600
+units cannot start and would score 0 if replayed.
+
+<!-- table:level6_plans -->
+| Control % | Protection review | Automatic reactors | Cost (units) | Within 600 | MW lost | Win |
+| ---: | --- | ---: | ---: | --- | ---: | --- |
+| 0 | off | 0 | 0 | yes | 5010 | no |
+| 0 | off | 1 | 150 | yes | 355 | yes |
+| 0 | off | 2 | 300 | yes | 355 | yes |
+| 0 | on | 0 | 400 | yes | 0 | yes |
+| 0 | on | 1 | 550 | yes | 0 | yes |
+| 0 | on | 2 | 700 | no | 0 | no |
+| 10 | off | 0 | 100 | yes | 355 | yes |
+| 10 | off | 1 | 250 | yes | 355 | yes |
+| 10 | off | 2 | 400 | yes | 355 | yes |
+| 10 | on | 0 | 500 | yes | 0 | yes |
+| 10 | on | 1 | 650 | no | 0 | no |
+| 10 | on | 2 | 800 | no | 0 | no |
+| 20 | off | 0 | 200 | yes | 355 | yes |
+| 20 | off | 1 | 350 | yes | 355 | yes |
+| 20 | off | 2 | 500 | yes | 355 | yes |
+| 20 | on | 0 | 600 | yes | 0 | yes |
+| 20 | on | 1 | 750 | no | 0 | no |
+| 20 | on | 2 | 900 | no | 0 | no |
+| 30 | off | 0 | 300 | yes | 355 | yes |
+| 30 | off | 1 | 450 | yes | 355 | yes |
+| 30 | off | 2 | 600 | yes | 355 | yes |
+| 30 | on | 0 | 700 | no | 0 | no |
+| 30 | on | 1 | 850 | no | 0 | no |
+| 30 | on | 2 | 1000 | no | 0 | no |
+| 40 | off | 0 | 400 | yes | 0 | yes |
+| 40 | off | 1 | 550 | yes | 0 | yes |
+| 40 | off | 2 | 700 | no | 0 | no |
+| 40 | on | 0 | 800 | no | 0 | no |
+| 40 | on | 1 | 950 | no | 0 | no |
+| 40 | on | 2 | 1100 | no | 0 | no |
+| 50 | off | 0 | 500 | yes | 0 | yes |
+| 50 | off | 1 | 650 | no | 0 | no |
+| 50 | off | 2 | 800 | no | 0 | no |
+| 50 | on | 0 | 900 | no | 0 | no |
+| 50 | on | 1 | 1050 | no | 0 | no |
+| 50 | on | 2 | 1200 | no | 0 | no |
+<!-- table:level6_plans_end -->
 
 ### Human reaction limits
 
@@ -152,6 +213,13 @@ the answer.
   exponential means in the Python operating model; here each job draws a seeded
   uniform scale on the mean. The second crew price ($200,000) and objective
   weight (10,000 USD/MWh of unserved energy) are teaching values.
+- **Level 6 voltage choices.** The game uses the same frozen two-bus model as
+  `gridops.voltage` with 0.1 s steps and a 90 s run. The 600-unit budget,
+  10 units per percent of voltage control, 400 for protection review, 150 per
+  automatic reactor, 355 MW win limit, four-command cap, 60 s command delay
+  and score weights are game rules. The first three thresholds are chosen to
+  match the reported trip times, so that match is not validation; the operators
+  did not know the sequence and the report assigns no liability.
 - **Automatic pause and phone play.** In level 5 the simulation pauses when a
   line fails, shows one sentence about that failure and a Continue button, and
   offers a checkbox to switch the automatic pause off. On a 375x812 phone the
@@ -189,6 +257,8 @@ the answer.
    line 1-2 even though each single line outage alone may be safe?
 5. In level 5, why can hiring the second crew be worth $200,000 on some storm
    weeks but not on every seed?
+6. In level 6, why do four reactor commands at 15 s keep losses to 355 MW while
+   the same commands at 20 s lose all 5,010 MW?
 
 <details>
 <summary>Short answers</summary>
@@ -210,4 +280,7 @@ the answer.
    expensive dispatch and, on some seeds, avoids a cascade; when the queue is
    short or no cascade is avoided, its fixed $200,000 cost outweighs the saved
    generation and unserved energy.
+6. Each command connects 60 s after it is sent, so commands at 15 s connect
+   at 75 s before the second group trips at 76.1 s; commands at 20 s connect at
+   80 s, after the cascade has already run.
 </details>

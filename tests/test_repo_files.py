@@ -25,6 +25,7 @@ def test_required_repository_files_exist():
         "docs/02_adequacy.md",
         "docs/03_network_and_cascades.md",
         "docs/04_operating_the_grid.md",
+        "docs/06_voltage_and_28_april.md",
         "docs/data.md",
         "docs/api.md",
         "docs/img/frequency_validation.png",
@@ -33,6 +34,8 @@ def test_required_repository_files_exist():
         "docs/img/cascade_example.png",
         "docs/img/des_operator_tradeoff.png",
         "docs/img/des_crews_ramp.png",
+        "docs/img/voltage_cascade.png",
+        "docs/img/voltage_robustness.png",
         "setup.py",
         "MANIFEST.in",
         "tools/check_readme.py",
@@ -41,6 +44,7 @@ def test_required_repository_files_exist():
         "examples/example_network.py",
         "examples/example_cascade.py",
         "examples/example_des.py",
+        "examples/run_voltage_study.py",
         "src/gridops/__init__.py",
         "src/gridops/constants.py",
         "src/gridops/data.py",
@@ -52,6 +56,7 @@ def test_required_repository_files_exist():
         "src/gridops/des.py",
         "src/gridops/operators.py",
         "src/gridops/crews.py",
+        "src/gridops/voltage.py",
     ]
     for rel in required:
         assert (ROOT / rel).exists(), rel
@@ -65,8 +70,8 @@ def test_license_and_citation_metadata():
         "cff-version: 1.2.0",
         "family-names: Deniz",
         "given-names: Kürşat",
-        "version: 0.1.0",
-        "date-released: 2026-12-24",
+        "version: 0.2.0",
+        "date-released: 2026-12-29",
         "repository-code: https://github.com/Kursat6155/grid-operator-sim",
     ]:
         assert token in citation
@@ -113,6 +118,7 @@ def test_results_files_exist_and_parse():
         "des_lodf_validation.csv",
         "des_ramp.csv",
         "des_crew.csv",
+        "voltage_results.json",
     ]
     for name in names:
         assert (results / name).exists(), name
@@ -129,6 +135,9 @@ def test_results_files_exist_and_parse():
     des_results = json.loads((results / "des_results.json").read_text(encoding="utf-8"))
     assert des_results["adequacy_check"]["ci_contains_exact"] is True
     assert des_results["lodf_validation"]["n_compared"] == 37
+    voltage_results = json.loads((results / "voltage_results.json").read_text(encoding="utf-8"))
+    assert voltage_results["measures"]["none"]["mw_lost"] == 5010.0
+    assert voltage_results["robustness"]["seed"] == 2025
 
 
 def test_check_readme_script_passes():
@@ -165,7 +174,7 @@ def test_pyproject_has_release_metadata_and_dev_extra():
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     for token in [
         'name = "gridops"',
-        'version = "0.1.0"',
+        'version = "0.2.0"',
         'readme = "README.md"',
         'dev = ["pytest", "ruff"]',
         "line-length = 100",

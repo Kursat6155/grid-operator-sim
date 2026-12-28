@@ -1,6 +1,13 @@
-// Progress summary for the five scored levels; the free sandbox never counts.
+// Progress summary for the six scored levels; the free sandbox never counts.
 
-export const SCORED_LEVEL_IDS = Object.freeze(["balance", "bigloss", "aug9", "network", "storm"]);
+export const SCORED_LEVEL_IDS = Object.freeze([
+  "balance",
+  "bigloss",
+  "aug9",
+  "network",
+  "storm",
+  "apr28",
+]);
 
 export function progressSummary(best = {}) {
   const cleared = SCORED_LEVEL_IDS.filter((id) => best[id]?.won).length;

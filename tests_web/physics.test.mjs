@@ -8,6 +8,7 @@ import { simulateFrequency, minFrequency } from "../web/js/physics/frequency.js"
 import { dcPowerFlow, connectedComponents, busIndexMap } from "../web/js/physics/dcflow.js";
 import { simulateCascade } from "../web/js/physics/cascade.js";
 import { overloadDurationS } from "../web/js/physics/overload.js";
+import { simulateVoltage } from "../web/js/physics/voltage.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DATA = join(HERE, "..", "web", "data");
@@ -67,6 +68,50 @@ test("frequency vectors agree with Python at every stored second", () => {
   }
   assert.ok(sawStatic, "at least one vector triggers a static block");
   assert.ok(sawLfdd, "at least one vector trips low frequency demand disconnection");
+});
+
+test("voltage vectors agree with Python within 1e-6 kV and trips exactly", () => {
+  const payload = loadJson("vectors_voltage.json");
+  assert.equal(payload.measures.length, 12);
+  assert.equal(payload.parameters.groups_gw.length, 8);
+  assert.equal(payload.parameters.thresholds_kv.length, 8);
+  let sawTrip = false;
+  let sawCascade = false;
+  let maxDiff = 0;
+  for (const measure of payload.measures) {
+    const trace = simulateVoltage(measure.config);
+    assert.equal(trace.times_s.length, 901, measure.name);
+    assert.equal(measure.times_s.length, 91, measure.name);
+    assert.equal(measure.voltages_kv.length, 91, measure.name);
+    assert.equal(trace.trip_times_s.length, measure.trip_times_s.length, measure.name);
+    for (let idx = 0; idx < measure.trip_times_s.length; idx += 1) {
+      assert.equal(
+        trace.trip_times_s[idx],
+        measure.trip_times_s[idx],
+        `${measure.name} trip time group ${idx}`,
+      );
+    }
+    assert.equal(trace.first_trip_s, measure.first_trip_s, `${measure.name} first trip`);
+    assert.ok(
+      Math.abs(trace.lost_mw - measure.lost_mw) < 1e-6,
+      `${measure.name} lost MW`,
+    );
+    assert.equal(trace.reactors_connected, measure.reactors_connected, `${measure.name} reactors`);
+    for (let i = 0; i < measure.times_s.length; i += 1) {
+      const index = Math.round(measure.times_s[i] / 0.1);
+      const diff = Math.abs(trace.voltages_kv[index] - measure.voltages_kv[i]);
+      if (diff > maxDiff) maxDiff = diff;
+      assert.ok(
+        diff < 1e-6,
+        `${measure.name} t=${measure.times_s[i]} diff=${diff} js=${trace.voltages_kv[index]} py=${measure.voltages_kv[i]}`,
+      );
+    }
+    if (measure.lost_mw > 0) sawTrip = true;
+    if (measure.lost_mw > 355 + 1e-9) sawCascade = true;
+  }
+  assert.ok(sawTrip && sawCascade);
+  assert.ok(maxDiff < 1e-6);
+  console.log(`DESIGN voltage: 12 measures maxDiff=${maxDiff} kV trips exact`);
 });
 
 test("network vectors agree with Python and include islands", () => {

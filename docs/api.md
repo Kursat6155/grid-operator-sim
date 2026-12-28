@@ -150,6 +150,37 @@ The prints are approximately `49.146`, `9.394 1176.3`, `4 44.53` and `68.0`.
 - `all_n1(case)` and `all_n2(case)` - enumerate all single and pair branch
   outages.
 
+## Voltage cascade: `gridops.voltage`
+
+- `two_bus_voltage_pu(p_pu, q_pu, b_pu, *, e_pu=1.02, x_pu=0.04)` - upper
+  voltage root of the two-bus equation in per unit; raises `ValueError` when
+  there is no solution.
+- `two_bus_residual(v_pu, p_pu, q_pu, b_pu, *, e_pu=1.02, x_pu=0.04)` -
+  residual of the two-bus voltage equation.
+- `reactive_power_gvar(p_gw, v_kv, *, control_share=0.0,
+  power_factor=0.98)` - reactive injection for fixed-power-factor and
+  voltage-controlled plant.
+- `solve_voltage_pu(p_gw, b_pu, *, control_share=0.0, power_factor=0.98,
+  e_pu=1.02, x_pu=0.04, lower_pu=0.8, upper_pu=1.4, iterations=45)` -
+  voltage-dependent reactive power solved by bisection.
+- `VoltageConfig(...)` - frozen configuration with group sizes, thresholds,
+  ramp, susceptance, reactor delays and timers; defaults reproduce the frozen
+  teaching model.
+- `VoltageTrace` - result with times, voltages, per-group trip times,
+  `lost_gw`, `lost_mw`, `max_kv`, `initial_kv`, `reactors_connected` and
+  `first_trip_s`.
+- `simulate_voltage(config=None)` - 90 s cascade simulation with 0.1 s steps;
+  solve voltage, update automatic reactor timers, then group trip timers.
+- `MEASURE_OVERRIDES`, `apply_measure(config, measure)` and
+  `run_measures(config=None)` - the named study measures and their first trip
+  time, MW lost and maximum voltage.
+- `robustness_configs(n=500, seed=2025)` - independent uniform random
+  configurations for the robustness study.
+
+The study script `examples/run_voltage_study.py` writes
+`results/voltage_results.json` and the two voltage figures; the teaching page
+is `docs/06_voltage_and_28_april.md`.
+
 ## Operation: `gridops.des`, `gridops.operators`, `gridops.crews`
 
 - `des.EventQueue`, `des.ScheduledEvent`, `des.event_queue_hand_example()` -

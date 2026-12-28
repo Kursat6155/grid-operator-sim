@@ -4,6 +4,8 @@ import {
   renderFrequencyGauge,
   renderDemandForecastChart,
   renderSparkbars,
+  renderVoltageChart,
+  formatVoltageClock,
 } from "./charts.js";
 import { renderNetworkMap, lineName } from "./networkMap.js";
 import { equationsNode } from "./equations.js";
@@ -11,7 +13,13 @@ import { LEVEL_IDS, LEVEL_META, createSession } from "../game/index.js";
 import { advanceClock, clockLabel, clockRate } from "../game/pacing.js";
 import { progressSummary } from "../game/progress.js";
 import { scenarioNaming } from "../game/scenario.js";
-import { resultSentence, stormFailureSentence } from "../game/sentences.js";
+import { resultSentence, stormFailureSentence, apr28Explanation } from "../game/sentences.js";
+import { APR28_BUDGET } from "../game/apr28.js";
+
+const APR28_DISCLAIMER_TEXT =
+  "A teaching model with chosen numbers. The operators did not know what was coming; the official report names several factors and assigns no liability.";
+const APR28_BRIEFING_LINK =
+  "https://eepublicdownloads.blob.core.windows.net/public-cdn-container/clean-documents/Publications/2025/iberian-blackout/260318_Final%20report_press%20%62riefing%20PPT_Final.pdf";
 
 const DOCS_BASE = "https://github.com/Kursat6155/grid-operator-sim/blob/main/docs/";
 const DOCS_URL = {
@@ -20,6 +28,7 @@ const DOCS_URL = {
   aug9: `${DOCS_BASE}01_frequency.md`,
   network: `${DOCS_BASE}03_network_and_cascades.md`,
   storm: `${DOCS_BASE}04_operating_the_grid.md`,
+  apr28: `${DOCS_BASE}06_voltage_and_28_april.md`,
   sandbox: `${DOCS_BASE}00_basics.md`,
 };
 const DOCS_LABEL = {
@@ -28,6 +37,7 @@ const DOCS_LABEL = {
   aug9: "docs/01_frequency.md",
   network: "docs/03_network_and_cascades.md",
   storm: "docs/04_operating_the_grid.md",
+  apr28: "docs/06_voltage_and_28_april.md",
   sandbox: "docs/00_basics.md",
 };
 
@@ -56,6 +66,11 @@ const HINTS = {
     "Use ↑ / ↓ on waiting jobs to choose which line is repaired next.",
     "Each day choose cheapest or safe-after-one-failure dispatch; hire a second crew if repairs queue.",
     "Win by beating both comparison operators on the same storm.",
+  ],
+  apr28: [
+    "Before 12:32:00 choose voltage control, protection review and automatic reactors within 600 units.",
+    "During the run press Connect a reactor at most four times; each command connects 60 s later.",
+    "Keep losses to one group (355 MW) or less; can you do it without spending a unit?",
   ],
 };
 
@@ -416,6 +431,7 @@ function historyButtons() {
 }
 function formatSimTime(levelId, time) {
   if (levelId === "storm") return `${formatNum(time, 1)} h`;
+  if (levelId === "apr28") return formatVoltageClock(time);
   return `${formatNum(time, 1)} s`;
 }
 
@@ -793,6 +809,253 @@ function renderAug9() {
     compact: isCompact(),
     ariaLabel: `${showing ? "Frequency chart comparing recorded 9 August 2019 with your simulation" : "9 August 2019 chart, not started"}. ${showing ? `Minimum so far ${formatNum(minSoFar, 3)} hertz` : ""}.`,
   });
+}
+
+// ---------------------------------------------------------------------------
+// Level 6: 28 April 2025 overvoltage cascade
+// ---------------------------------------------------------------------------
+function apr28DisclaimerNode() {
+  return el("p", { class: "apr28-disclaimer" }, [
+    `${APR28_DISCLAIMER_TEXT} `,
+    el("a", {
+      href: APR28_BRIEFING_LINK,
+      target: "_blank",
+      rel: "noopener",
+      text: "ENTSO-E briefing",
+    }),
+    " · ",
+    el("a", {
+      href: DOCS_URL.apr28,
+      target: "_blank",
+      rel: "noopener",
+      text: "docs/06_voltage_and_28_april.md",
+    }),
+  ]);
+}
+function buildApr28() {
+  ui.voltage = makeReadout("Voltage");
+  ui.generation = makeReadout("Generation connected");
+  ui.lost = makeReadout("MW lost");
+  ui.cost = makeReadout("Cost (teaching units)");
+  ui.chart = el("div");
+  dom.stageVisual.appendChild(ui.chart);
+  dom.stageVisual.appendChild(
+    el("div", { class: "legend", "aria-label": "Voltage chart legend" }, [
+      el("span", { class: "legend-item" }, [
+        el("span", { class: "swatch" }),
+        "Voltage",
+      ]),
+      el("span", { class: "legend-item" }, [
+        el("span", { class: "swatch swatch-threshold" }),
+        "420 kV upper limit (Portugal) and 435 kV (Spain)",
+      ]),
+      el("span", { class: "legend-item" }, [
+        el("span", { class: "swatch swatch-trip" }),
+        "Trip marker with MW lost",
+      ]),
+      el("span", { class: "legend-item" }, [
+        el("span", { class: "swatch swatch-reported" }),
+        "Reported trips: ticks on the time axis",
+      ]),
+    ]),
+  );
+  const controls = el("div", { class: "control-block" });
+  // Hidden during the run, so the reactor button is in view on a phone.
+  ui.apr28Prep = el("div");
+  controls.appendChild(ui.apr28Prep);
+  ui.apr28Prep.appendChild(el("h3", { text: "Choose before 12:32:00" }));
+  ui.apr28Prep.appendChild(hintList("apr28"));
+  const grid = el("div", { class: "slider-grid" });
+  const limits = session.getView().limits;
+  ui.controlInput = el("input", {
+    id: "apr28-control",
+    type: "range",
+    min: limits.control_pct.min,
+    max: limits.control_pct.max,
+    step: limits.control_pct.step,
+    value: session.config.control_pct,
+    "aria-label": "Plants on voltage control, 0 to 50 percent in steps of 10, 10 teaching units per percent",
+    oninput: () => updateApr28ConfigFromInputs(),
+  });
+  ui.controlValue = el("span", { class: "slider-value" });
+  grid.appendChild(
+    el("div", { class: "slider-row" }, [
+      el("label", { for: "apr28-control" }, [
+        el("span", { text: "Plants on voltage control (10 units per %)" }),
+        ui.controlValue,
+      ]),
+      ui.controlInput,
+    ]),
+  );
+  ui.autoInput = el("input", {
+    id: "apr28-auto",
+    type: "range",
+    min: limits.auto_reactors.min,
+    max: limits.auto_reactors.max,
+    step: limits.auto_reactors.step,
+    value: session.config.auto_reactors,
+    "aria-label": "Automatic reactors, 0 to 2, 150 teaching units each",
+    oninput: () => updateApr28ConfigFromInputs(),
+  });
+  ui.autoValue = el("span", { class: "slider-value" });
+  grid.appendChild(
+    el("div", { class: "slider-row" }, [
+      el("label", { for: "apr28-auto" }, [
+        el("span", { text: "Automatic reactors (150 units each)" }),
+        ui.autoValue,
+      ]),
+      ui.autoInput,
+    ]),
+  );
+  ui.protectionInput = el("input", {
+    id: "apr28-protection",
+    type: "checkbox",
+    checked: Boolean(session.config.protection_review),
+    onchange: () => updateApr28ConfigFromInputs(),
+  });
+  grid.appendChild(
+    el("div", { class: "slider-row" }, [
+      el("label", { class: "check-row", for: "apr28-protection" }, [
+        ui.protectionInput,
+        "Protection review (thresholds 440 kV), 400 units",
+      ]),
+    ]),
+  );
+  ui.apr28Prep.appendChild(grid);
+  ui.apr28Cost = el("p", { class: "status-note" });
+  ui.apr28Prep.appendChild(ui.apr28Cost);
+  const commandRow = el("div", { class: "control-row" });
+  ui.reactorBtn = el("button", {
+    class: "btn btn-secondary",
+    type: "button",
+    text: "Connect a reactor",
+    onclick: () => connectApr28Reactor(),
+  });
+  commandRow.appendChild(ui.reactorBtn);
+  ui.startBtn = startButton();
+  commandRow.appendChild(ui.startBtn);
+  controls.appendChild(commandRow);
+  ui.commandsNote = el("p", { class: "status-note" });
+  controls.appendChild(ui.commandsNote);
+  ui.commandsList = el("ul", { class: "queue-list apr28-commands" });
+  controls.appendChild(ui.commandsList);
+  ui.apr28Message = el("p", { class: "form-message", role: "status" });
+  controls.appendChild(ui.apr28Message);
+  controls.appendChild(apr28DisclaimerNode());
+  dom.controlsSlot.appendChild(controls);
+  appendBriefingDetails("28 April 2025: reported facts and chosen model numbers", [
+    el("p", {
+      class: "small",
+      text: "The three reported losses were 355 MW at 12:32:57, 727 MW at 12:33:16 and 928 MW at 12:33:17. The model chooses its first thresholds so its first three trips fall near 57, 76 and 77 s; that match is not validation. Upper limits in the briefing are 420 kV in Portugal and 435 kV in Spain.",
+    }),
+    el("p", {
+      class: "small",
+      text: "Win by losing no more than 355 MW at 12:33:30 within 600 units. Score is 0 if not won, otherwise round(60 + 25 if nothing is lost + 15 × (1 - cost / 600)).",
+    }),
+  ]);
+  syncApr28Controls();
+}
+function updateApr28ConfigFromInputs() {
+  if (!session || completed || started) return;
+  const config = {
+    control_pct: Number(ui.controlInput.value),
+    protection_review: Boolean(ui.protectionInput.checked),
+    auto_reactors: Number(ui.autoInput.value),
+  };
+  try {
+    session.applyAction({ type: "config", ...config });
+    syncApr28Controls();
+    updateGlobalControls();
+    renderControlsState();
+    forceRender = true;
+  } catch (error) {
+    ui.apr28Message.textContent = error.message;
+    setLive(`Error: ${error.message}`);
+  }
+}
+function syncApr28Controls() {
+  const view = session.getView();
+  ui.controlInput.value = String(view.config.control_pct);
+  ui.controlValue.textContent = `${view.config.control_pct}%`;
+  ui.autoInput.value = String(view.config.auto_reactors);
+  ui.autoValue.textContent = String(view.config.auto_reactors);
+  ui.protectionInput.checked = Boolean(view.config.protection_review);
+  const costOk = view.cost <= view.budget + 1e-9;
+  ui.apr28Cost.textContent = costOk
+    ? `Cost: ${formatNum(view.cost, 0)} of budget ${formatNum(view.budget, 0)} teaching units.`
+    : `Cost: ${formatNum(view.cost, 0)} of budget ${formatNum(view.budget, 0)} teaching units. Over budget: lower the plan to start.`;
+  ui.apr28Cost.classList.toggle("status-bad", !costOk);
+}
+function connectApr28Reactor() {
+  if (!session || completed) return;
+  if (!started) {
+    setLive("Start the run first.");
+    return;
+  }
+  try {
+    const record = session.applyAction({ type: "reactor" });
+    const view = session.getView();
+    ui.apr28Message.textContent = `Reactor command ${view.command_count} sent; it arrives at ${formatVoltageClock(record.arrival_t)} after 60 s.`;
+    ui.apr28Message.classList.add("ok");
+    setLive(ui.apr28Message.textContent);
+  } catch (error) {
+    ui.apr28Message.textContent = error.message;
+    ui.apr28Message.classList.remove("ok");
+    setLive(`Error: ${error.message}`);
+  }
+  forceRender = true;
+  renderLive(true);
+}
+function renderApr28(view) {
+  const showing = started || Boolean(view.result);
+  ui.apr28Prep.hidden = showing;
+  const voltage = view.voltage_kv;
+  const lost = view.lost_mw;
+  const lostOk = lost <= view.max_lost_mw + 1e-9;
+  const voltStatus = voltage > 435 ? "bad" : voltage > 420 ? "warn" : "good";
+  setReadout(ui.voltage, `${formatNum(voltage, 1)} kV`, showing ? voltStatus : "");
+  setReadout(ui.generation, `${formatInt(view.generation_mw)} MW`);
+  setReadout(ui.lost, `${formatInt(lost)} MW`, showing ? (lostOk ? "good" : "bad") : "");
+  setReadout(
+    ui.cost,
+    `${formatNum(view.cost, 0)} / ${formatNum(view.budget, 0)}`,
+    view.cost <= view.budget + 1e-9 ? "good" : "bad",
+  );
+  renderVoltageChart(ui.chart, {
+    duration: view.duration,
+    series: [
+      {
+        times: view.trace.times_s,
+        values: view.trace.voltages_kv,
+        kind: "model",
+        maxTime: showing || view.result ? view.time : 0,
+      },
+    ],
+    trips: view.trips,
+    reportedTrips: view.reported_trips,
+    currentTime: showing && !view.result ? view.time : null,
+    compact: isCompact(),
+    ariaLabel: `${showing ? "Voltage chart from 12:32:00" : "Voltage chart, not started"}. Now ${formatNum(voltage, 1)} kilovolts, generation connected ${Math.round(view.generation_mw)} megawatts, ${Math.round(lost)} megawatts lost.`,
+  });
+  ui.commandsNote.textContent =
+    view.command_count === 0
+      ? `No reactor commands sent (at most ${view.max_commands}, free during the run).`
+      : `${view.command_count} of ${view.max_commands} reactor commands sent.`;
+  const signature = view.commands
+    .map((cmd) => `${cmd.index}:${cmd.arrived}:${cmd.remaining_s.toFixed(1)}`)
+    .join("|");
+  if (signature !== ui.commandsSignature) {
+    ui.commandsSignature = signature;
+    clear(ui.commandsList);
+    for (const command of view.commands) {
+      const text = command.arrived
+        ? `Command ${command.index}: reactor connected at ${formatVoltageClock(command.arrival_t)}.`
+        : `Command ${command.index}: arrives in ${formatNum(command.remaining_s, 1)} s (${formatVoltageClock(command.arrival_t)}).`;
+      ui.commandsList.appendChild(el("li", { class: "queue-item" }, [
+        el("span", { class: "queue-main", text }),
+      ]));
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1767,6 +2030,17 @@ function renderResultChart(container, view) {
       formatValue: (v) => `$${v.toFixed(2)}M`,
       ariaLabel: "Result chart comparing your total cost with the always-cheapest and always-safe comparison operators.",
     });
+  } else if (levelId === "apr28") {
+    renderVoltageChart(container, {
+      duration: view.duration,
+      series: [
+        { times: view.trace.times_s, values: view.trace.voltages_kv, kind: "model" },
+      ],
+      trips: view.trips,
+      reportedTrips: view.reported_trips,
+      compact,
+      ariaLabel: `Final voltage chart from 12:32:00 to 12:33:30. ${formatNum(view.result.lost_mw, 0)} megawatts lost, cost ${formatNum(view.result.cost, 0)} of ${formatNum(view.result.budget, 0)} teaching units.`,
+    });
   } else {
     renderFrequencyChart(container, {
       duration: view.duration,
@@ -1781,7 +2055,7 @@ function renderResultChart(container, view) {
 function renderResult(view) {
   const result = view.result;
   if (!result) return;
-  const signature = `${currentLevelId}:${result.won}:${result.score}:${Math.round(result.objective_cost_usd ?? result.load_shed_mw ?? result.minimum_hz ?? 0)}`;
+  const signature = `${currentLevelId}:${result.won}:${result.score}:${Math.round(result.objective_cost_usd ?? result.load_shed_mw ?? result.lost_mw ?? result.minimum_hz ?? 0)}:${Math.round(result.cost ?? 0)}`;
   if (ui.resultSignature === signature) return;
   ui.resultSignature = signature;
   clear(dom.resultSlot);
@@ -1806,6 +2080,12 @@ function renderResult(view) {
     for (const sentence of aug9AccountExplanation()) {
       panel.appendChild(el("p", { class: "small", text: sentence }));
     }
+  }
+  if (currentLevelId === "apr28") {
+    for (const sentence of apr28Explanation(result)) {
+      panel.appendChild(el("p", { class: "small", text: sentence }));
+    }
+    panel.appendChild(apr28DisclaimerNode());
   }
   const chartWrap = el("div", { class: "result-chart" });
   panel.appendChild(chartWrap);
@@ -1867,9 +2147,30 @@ function renderControlsState() {
       // queue buttons are rebuilt when state changes
     }
   }
+  if (currentLevelId === "apr28") {
+    const locked = started || completed;
+    const view = session.getView();
+    setControlEnabled(ui.controlInput, !locked);
+    setControlEnabled(ui.autoInput, !locked);
+    setControlEnabled(ui.protectionInput, !locked);
+    setControlEnabled(
+      ui.reactorBtn,
+      Boolean(started && !completed && view.command_count < view.max_commands),
+    );
+  }
   if (ui.startBtn && currentLevelId !== "sandbox") {
-    ui.startBtn.disabled = started || completed;
-    ui.startBtn.textContent = !started ? "Start" : paused ? "Paused" : "Running";
+    const overBudget =
+      currentLevelId === "apr28" &&
+      !started &&
+      session.getView().cost > APR28_BUDGET + 1e-9;
+    ui.startBtn.disabled = started || completed || overBudget;
+    ui.startBtn.textContent = !started
+      ? overBudget
+        ? "Over budget"
+        : "Start"
+      : paused
+        ? "Paused"
+        : "Running";
   }
   if (currentLevelId === "sandbox") {
     for (const entry of Object.values(ui.sliders || {})) entry.input.disabled = false;
@@ -1889,6 +2190,7 @@ function renderLive(force = false) {
   else if (currentLevelId === "aug9") renderAug9(view);
   else if (currentLevelId === "network") renderNetwork(view);
   else if (currentLevelId === "storm") renderStorm(view);
+  else if (currentLevelId === "apr28") renderApr28(view);
   else if (currentLevelId === "sandbox") renderSandbox(view);
   if (view.result) renderResult(view);
 }
@@ -1898,6 +2200,7 @@ function buildLevelUI() {
   else if (currentLevelId === "aug9") buildAug9();
   else if (currentLevelId === "network") buildNetwork();
   else if (currentLevelId === "storm") buildStorm();
+  else if (currentLevelId === "apr28") buildApr28();
   else if (currentLevelId === "sandbox") buildSandbox();
 }
 function onCompleted(result) {

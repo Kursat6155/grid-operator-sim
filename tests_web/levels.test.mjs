@@ -23,7 +23,7 @@ const DATA = {
 const SCORES = {};
 
 test.after(() => {
-  for (const level of ["balance", "bigloss", "aug9", "network", "storm"]) {
+  for (const level of ["balance", "bigloss", "aug9", "network", "storm", "apr28"]) {
     const row = SCORES[level];
     if (row) {
       console.log(
@@ -33,7 +33,7 @@ test.after(() => {
   }
 });
 
-for (const levelId of ["balance", "bigloss", "aug9", "network", "storm"]) {
+for (const levelId of ["balance", "bigloss", "aug9", "network", "storm", "apr28"]) {
   test(`${levelId}: do-nothing loses and a simple reference player wins`, () => {
     const doNothing = runLevel(levelId, 7, [], DATA);
     const reference = runLevel(levelId, 7, referenceActions(levelId, 7, DATA), DATA);
@@ -89,7 +89,15 @@ test("sandbox session runs and is deterministic", () => {
 });
 
 test("all level ids exist and are described in meta", () => {
-  assert.deepEqual(LEVEL_IDS, ["balance", "bigloss", "aug9", "network", "storm", "sandbox"]);
+  assert.deepEqual(LEVEL_IDS, [
+    "balance",
+    "bigloss",
+    "aug9",
+    "network",
+    "storm",
+    "apr28",
+    "sandbox",
+  ]);
 });
 
 test("network: tripped lines are named by their buses, as on the map", () => {

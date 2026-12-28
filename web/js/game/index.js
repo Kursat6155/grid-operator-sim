@@ -35,9 +35,23 @@ import {
   searchStormActions,
   STORM_DURATION_H,
 } from "./storm.js";
+import {
+  createApr28Session,
+  apr28ReferenceActions,
+  APR28_DURATION_S,
+  APR28_BUDGET,
+} from "./apr28.js";
 import { createSandboxSession, SandboxSession } from "./sandbox.js";
 
-export const LEVEL_IDS = ["balance", "bigloss", "aug9", "network", "storm", "sandbox"];
+export const LEVEL_IDS = [
+  "balance",
+  "bigloss",
+  "aug9",
+  "network",
+  "storm",
+  "apr28",
+  "sandbox",
+];
 
 export const LEVEL_META = {
   balance: {
@@ -120,9 +134,25 @@ export const LEVEL_META = {
     winText: "Total cost (generation + 10,000 USD/MWh × unserved energy + hire cost) below both comparison operators on the same storm.",
     durationLabel: "168 h storm week",
   },
+  apr28: {
+    id: "apr28",
+    number: 6,
+    title: "28 April 2025",
+    shortTitle: "Overvoltage cascade",
+    goal: "Keep the voltage from pushing power plants off the grid: lose no more than one group.",
+    newIdeas: [
+      "Losing a plant stops its reactive absorption and unloads the line, so the voltage rises and can push more groups off the grid.",
+      "Before the start, choose voltage control, protection review and automatic reactors within 600 teaching units.",
+      "During the run, each “Connect a reactor” command takes 60 s to arrive, so the time to act may pass while the voltage still looks normal.",
+    ],
+    docs: "../docs/06_voltage_and_28_april.md",
+    docsLabel: "Voltage: the 28 April 2025 cascade",
+    winText: "Lose no more than 355 MW (one plant group) at 90 s and stay within 600 teaching units.",
+    durationLabel: "90 s from 12:32:00",
+  },
   sandbox: {
     id: "sandbox",
-    number: 6,
+    number: 7,
     title: "Free sandbox",
     shortTitle: "Experiment freely",
     goal: "Change inertia, demand, loss and reserves freely in an unscored sandbox.",
@@ -150,6 +180,8 @@ export function createSession(levelId, seed = 1, data) {
       return createNetworkSession(seed, data);
     case "storm":
       return createStormSession(seed, data);
+    case "apr28":
+      return createApr28Session(seed, data);
     case "sandbox":
       return createSandboxSession(seed, data);
     default:
@@ -169,6 +201,8 @@ export function referenceActions(levelId, seed = 1, data = null) {
       return networkReferenceActions(seed, data);
     case "storm":
       return stormReferenceActions(seed, data);
+    case "apr28":
+      return apr28ReferenceActions();
     default:
       return [];
   }
@@ -215,6 +249,8 @@ export function fixedDuration(levelId) {
       return NETWORK_LEVEL_DURATION_S;
     case "storm":
       return STORM_DURATION_H;
+    case "apr28":
+      return APR28_DURATION_S;
     default:
       return 120;
   }
@@ -233,6 +269,8 @@ export {
   AUG9_TARGET_HZ,
   NETWORK_LEVEL_DURATION_S,
   STORM_DURATION_H,
+  APR28_DURATION_S,
+  APR28_BUDGET,
   stormBaselines,
   stormSchedule,
   searchStormActions,

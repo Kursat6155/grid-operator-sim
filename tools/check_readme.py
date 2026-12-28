@@ -640,6 +640,87 @@ def expected_des_n1() -> list[list[str]]:
     return rows
 
 
+VOLTAGE_MEASURE_LABELS = {
+    "none": "No action",
+    "control_0.1": "Voltage control 10%",
+    "control_0.2": "Voltage control 20%",
+    "control_0.3": "Voltage control 30%",
+    "control_0.5": "Voltage control 50%",
+    "protection_review": "Protection review (440 kV)",
+    "automatic_1": "Automatic reactors, 1 step",
+    "automatic_2": "Automatic reactors, 2 steps",
+    "manual_1_at_0s": "1 manual command at 0 s",
+    "manual_4_at_10s": "4 manual commands at 10 s",
+    "manual_4_at_15s": "4 manual commands at 15 s",
+    "manual_4_at_20s": "4 manual commands at 20 s",
+}
+
+
+def expected_voltage_measures() -> list[list[str]]:
+    data = load_json("voltage_results.json")["measures"]
+    rows = [["Measure", "First trip (s)", "MW lost", "Maximum voltage (kV)"]]
+    for key, label in VOLTAGE_MEASURE_LABELS.items():
+        row = data[key]
+        first = "none" if row["first_trip_time_s"] is None else f"{row['first_trip_time_s']:.1f}"
+        rows.append(
+            [
+                label,
+                first,
+                f"{row['mw_lost']:.1f}",
+                f"{row['max_kv']:.2f}",
+            ]
+        )
+    return rows
+
+
+def expected_voltage_latest() -> list[list[str]]:
+    data = load_json("voltage_results.json")["latest_manual_command"]
+    rows = [
+        [
+            "Manual steps issued",
+            "Latest command time (s)",
+            "Voltage at command (kV)",
+            "First trip (s)",
+            "MW lost",
+        ]
+    ]
+    for steps in ("1", "2", "4"):
+        row = data[steps]
+        rows.append(
+            [
+                steps,
+                f"{row['latest_time_s']:.1f}",
+                f"{row['voltage_at_command_kv']:.1f}",
+                f"{row['first_trip_time_s']:.1f}",
+                f"{row['mw_lost']:.1f}",
+            ]
+        )
+    return rows
+
+
+def expected_voltage_robustness() -> list[list[str]]:
+    data = load_json("voltage_results.json")["robustness"]
+    rows = [
+        [
+            "Measure",
+            "Cascade share (%)",
+            "Lose everything share (%)",
+            "Cases worse than no action",
+        ]
+    ]
+    for key, label in VOLTAGE_MEASURE_LABELS.items():
+        row = data["measures"][key]
+        rows.append(
+            [
+                label,
+                f"{100.0 * row['cascade_share']:.1f}%",
+                f"{100.0 * row['lose_everything_share']:.1f}%",
+                str(row["worse_than_none_cases"]),
+            ]
+        )
+    return rows
+
+
 def expected_des_money() -> list[list[str]]:
     data = load_json("des_results.json")["money"]
     ordinary = data["ordinary"]
@@ -683,6 +764,7 @@ def check_marked_tables() -> None:
     doc2 = (DOCS / "02_adequacy.md").read_text(encoding="utf-8")
     doc3 = (DOCS / "03_network_and_cascades.md").read_text(encoding="utf-8")
     doc4 = (DOCS / "04_operating_the_grid.md").read_text(encoding="utf-8")
+    doc_voltage = (DOCS / "06_voltage_and_28_april.md").read_text(encoding="utf-8")
     doc_data = (DOCS / "data.md").read_text(encoding="utf-8")
     doc_api = (DOCS / "api.md").read_text(encoding="utf-8")
     assert "## Exercises" in doc0
@@ -690,6 +772,7 @@ def check_marked_tables() -> None:
     assert "## Exercises" in doc2
     assert "## Exercises" in doc3
     assert "## Exercises" in doc4
+    assert "## Exercises" in doc_voltage
     assert "API" in doc_api or "api" in doc_api
     assert "NESO" in doc_data
     assert_table(doc1, "<!-- table:frequency_runs -->", expected_frequency_runs())
@@ -718,6 +801,13 @@ def check_marked_tables() -> None:
     assert_table(doc4, "<!-- table:des_crew -->", expected_des_crew())
     assert_table(doc4, "<!-- table:des_ramp -->", expected_des_ramp())
     assert_table(doc4, "<!-- table:des_money -->", expected_des_money())
+    assert_table(doc_voltage, "<!-- table:voltage_measures -->", expected_voltage_measures())
+    assert_table(doc_voltage, "<!-- table:voltage_latest -->", expected_voltage_latest())
+    assert_table(
+        doc_voltage,
+        "<!-- table:voltage_robustness -->",
+        expected_voltage_robustness(),
+    )
     # The README landing page intentionally has no long table.
     assert "<!-- table:" not in readme_text
 
@@ -729,6 +819,9 @@ def check_headline_numbers() -> None:
     doc2 = " ".join((DOCS / "02_adequacy.md").read_text(encoding="utf-8").split())
     doc3 = " ".join((DOCS / "03_network_and_cascades.md").read_text(encoding="utf-8").split())
     doc4 = " ".join((DOCS / "04_operating_the_grid.md").read_text(encoding="utf-8").split())
+    doc_voltage = " ".join(
+        (DOCS / "06_voltage_and_28_april.md").read_text(encoding="utf-8").split()
+    )
     doc_data = " ".join((DOCS / "data.md").read_text(encoding="utf-8").split())
     doc_api = " ".join((DOCS / "api.md").read_text(encoding="utf-8").split())
 
@@ -818,6 +911,33 @@ def check_headline_numbers() -> None:
         (doc4, "0.923", "ordinary O2-O1 cost difference"),
         (doc4, "524.4", "storm 100x O2-O1 EENS saving"),
         (doc4, "1322.3", "crew sensitivity one crew"),
+        (readme, "5.01 GW", "README voltage lost generation"),
+        (readme, "56.0%", "README voltage no action share"),
+        (readme, "44.6%", "README voltage early command share"),
+        (readme, "1.4%", "README voltage control share"),
+        (doc_voltage, "472-page", "Final Report not read disclosure"),
+        (doc_voltage, "assigns no blame", "no blame statement"),
+        (doc_voltage, "The player of this simulation knows what is coming", "player knowledge"),
+        (doc_voltage, "chosen", "chosen thresholds disclosure"),
+        (doc_voltage, "not validation", "chosen thresholds not validation"),
+        (doc_voltage, "419.3", "first chosen threshold"),
+        (doc_voltage, "440 kV", "protection review threshold"),
+        (doc_voltage, "1.30 kV", "first group Q split"),
+        (doc_voltage, "1.20 kV", "first group line split"),
+        (doc_voltage, "16.1 s", "latest manual command"),
+        (doc_voltage, "413.4 kV", "voltage at latest command"),
+        (doc_voltage, "56.0%", "no action robustness share"),
+        (doc_voltage, "1.4%", "voltage control 50% robustness share"),
+        (doc_voltage, "Malborne2/iberian-blackout-pscad", "related PSCAD project"),
+        (doc_voltage, "brmurray/apagon_april28", "related April 28 project"),
+        (doc_voltage, "allan1821/spain-blackout-explainer", "related explainer project"),
+        (doc_voltage, "slides 12, 24", "no single root cause slides"),
+        (doc_voltage, "slide 19", "reactor slide reference"),
+        (doc_api, "two_bus_voltage_pu", "voltage two-bus API"),
+        (doc_api, "solve_voltage_pu", "voltage bisection API"),
+        (doc_api, "simulate_voltage", "voltage simulation API"),
+        (doc_api, "VoltageConfig", "voltage configuration API"),
+        (doc_api, "robustness_configs", "voltage robustness sampling API"),
         (doc_api, "simulate_frequency", "frequency API"),
         (doc_api, "StaticBlock", "static block API"),
         (doc_api, "calibrate_lags", "calibration API"),
@@ -882,6 +1002,23 @@ def check_headline_numbers() -> None:
     assert implied["point_usd_per_avoided_mwh"] > 10000.0
     assert len(desr["overload_reenergise_sensitivity"]) == 4
     assert "redispatch_hand_example" in desr
+    vol = load_json("voltage_results.json")
+    assert vol["measures"]["none"]["mw_lost"] == 5010.0
+    assert round(vol["measures"]["none"]["max_kv"], 1) == 447.4
+    assert vol["measures"]["manual_4_at_15s"]["mw_lost"] == 355.0
+    assert vol["measures"]["manual_4_at_20s"]["mw_lost"] == 5010.0
+    assert vol["latest_manual_command"]["1"]["latest_time_s"] == 16.1
+    assert vol["robustness"]["seed"] == 2025
+    assert vol["robustness"]["n_cases"] == 500
+    assert vol["robustness"]["measures"]["protection_review"]["cascade_cases"] == 0
+    assert all(
+        row["cascade_share"] <= vol["robustness"]["measures"]["none"]["cascade_share"]
+        for row in vol["robustness"]["measures"].values()
+    )
+    assert all(
+        row["worse_than_none_cases"] == 0
+        for row in vol["robustness"]["measures"].values()
+    )
 
 
 def check_game_docs_and_package() -> None:

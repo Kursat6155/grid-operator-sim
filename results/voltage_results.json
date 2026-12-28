@@ -1,0 +1,257 @@
+{
+  "latest_manual_command": {
+    "1": {
+      "first_trip_time_s": 57.1,
+      "latest_time_s": 16.1,
+      "mw_lost": 355.0,
+      "voltage_at_command_kv": 413.4
+    },
+    "2": {
+      "first_trip_time_s": 57.1,
+      "latest_time_s": 16.1,
+      "mw_lost": 355.0,
+      "voltage_at_command_kv": 413.4
+    },
+    "4": {
+      "first_trip_time_s": 57.1,
+      "latest_time_s": 16.1,
+      "mw_lost": 355.0,
+      "voltage_at_command_kv": 413.4
+    }
+  },
+  "measures": {
+    "automatic_1": {
+      "first_trip_time_s": 57.1,
+      "max_kv": 422.58,
+      "mw_lost": 355.0
+    },
+    "automatic_2": {
+      "first_trip_time_s": 57.1,
+      "max_kv": 422.58,
+      "mw_lost": 355.0
+    },
+    "control_0.1": {
+      "first_trip_time_s": 64.5,
+      "max_kv": 424.07,
+      "mw_lost": 355.0
+    },
+    "control_0.2": {
+      "first_trip_time_s": 71.8,
+      "max_kv": 423.01,
+      "mw_lost": 355.0
+    },
+    "control_0.3": {
+      "first_trip_time_s": 78.9,
+      "max_kv": 421.95,
+      "mw_lost": 355.0
+    },
+    "control_0.5": {
+      "first_trip_time_s": null,
+      "max_kv": 418.22,
+      "mw_lost": 0.0
+    },
+    "manual_1_at_0s": {
+      "first_trip_time_s": 57.1,
+      "max_kv": 422.26,
+      "mw_lost": 355.0
+    },
+    "manual_4_at_10s": {
+      "first_trip_time_s": 57.1,
+      "max_kv": 423.68,
+      "mw_lost": 355.0
+    },
+    "manual_4_at_15s": {
+      "first_trip_time_s": 57.1,
+      "max_kv": 424.39,
+      "mw_lost": 355.0
+    },
+    "manual_4_at_20s": {
+      "first_trip_time_s": 57.1,
+      "max_kv": 447.36,
+      "mw_lost": 5010.0
+    },
+    "none": {
+      "first_trip_time_s": 57.1,
+      "max_kv": 447.37,
+      "mw_lost": 5010.0
+    },
+    "protection_review": {
+      "first_trip_time_s": null,
+      "max_kv": 422.68,
+      "mw_lost": 0.0
+    }
+  },
+  "model": {
+    "auto_dwell_s": 5.0,
+    "auto_threshold_kv": 420.0,
+    "b0": 1.8,
+    "b_rise": 0.4,
+    "base_gva": 1.0,
+    "base_kv": 400.0,
+    "dt_s": 0.1,
+    "duration_s": 90.0,
+    "e_pu": 1.02,
+    "groups_gw": [
+      0.355,
+      0.727,
+      0.928,
+      0.6,
+      0.6,
+      0.6,
+      0.6,
+      0.6
+    ],
+    "manual_delay_s": 60.0,
+    "power_factor": 0.98,
+    "ramp_gw": 0.5,
+    "ramp_time_s": 80.0,
+    "reactor_step_b": 0.15,
+    "review_threshold_kv": 440.0,
+    "thresholds_kv": [
+      419.3,
+      424.5,
+      426.0,
+      427.0,
+      428.0,
+      429.0,
+      430.0,
+      431.0
+    ],
+    "trip_dwell_s": 0.5,
+    "x_pu": 0.04
+  },
+  "robustness": {
+    "measures": {
+      "automatic_1": {
+        "cascade_cases": 141,
+        "cascade_share": 0.282,
+        "lose_everything_cases": 141,
+        "lose_everything_share": 0.282,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "automatic_2": {
+        "cascade_cases": 60,
+        "cascade_share": 0.12,
+        "lose_everything_cases": 60,
+        "lose_everything_share": 0.12,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "control_0.1": {
+        "cascade_cases": 218,
+        "cascade_share": 0.436,
+        "lose_everything_cases": 218,
+        "lose_everything_share": 0.436,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "control_0.2": {
+        "cascade_cases": 154,
+        "cascade_share": 0.308,
+        "lose_everything_cases": 154,
+        "lose_everything_share": 0.308,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "control_0.3": {
+        "cascade_cases": 97,
+        "cascade_share": 0.194,
+        "lose_everything_cases": 97,
+        "lose_everything_share": 0.194,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "control_0.5": {
+        "cascade_cases": 7,
+        "cascade_share": 0.014,
+        "lose_everything_cases": 7,
+        "lose_everything_share": 0.014,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "manual_1_at_0s": {
+        "cascade_cases": 157,
+        "cascade_share": 0.314,
+        "lose_everything_cases": 155,
+        "lose_everything_share": 0.31,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "manual_4_at_10s": {
+        "cascade_cases": 200,
+        "cascade_share": 0.4,
+        "lose_everything_cases": 197,
+        "lose_everything_share": 0.394,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "manual_4_at_15s": {
+        "cascade_cases": 223,
+        "cascade_share": 0.446,
+        "lose_everything_cases": 220,
+        "lose_everything_share": 0.44,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "manual_4_at_20s": {
+        "cascade_cases": 253,
+        "cascade_share": 0.506,
+        "lose_everything_cases": 249,
+        "lose_everything_share": 0.498,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "none": {
+        "cascade_cases": 280,
+        "cascade_share": 0.56,
+        "lose_everything_cases": 280,
+        "lose_everything_share": 0.56,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      },
+      "protection_review": {
+        "cascade_cases": 0,
+        "cascade_share": 0.0,
+        "lose_everything_cases": 0,
+        "lose_everything_share": 0.0,
+        "worse_than_none_case_indices": [],
+        "worse_than_none_cases": 0
+      }
+    },
+    "n_cases": 500,
+    "parameters": {
+      "b_at_t0": 1.8,
+      "b_rise": [
+        0.3,
+        0.5
+      ],
+      "manual_delay_s": [
+        45.0,
+        75.0
+      ],
+      "power_factor": [
+        0.97,
+        0.99
+      ],
+      "ramp_gw": [
+        0.3,
+        0.7
+      ],
+      "reactor_step_b": [
+        0.1,
+        0.2
+      ],
+      "threshold_offset_kv": [
+        -1.5,
+        1.5
+      ],
+      "thresholds_sorted": true,
+      "x_pu": [
+        0.03,
+        0.05
+      ]
+    },
+    "seed": 2025
+  }
+}

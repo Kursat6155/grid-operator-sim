@@ -16,8 +16,8 @@ const DATA = {
   reference: loadJson("reference.json"),
 };
 
-test("result sentences are distinct and true for win, loss and tie on all five levels", () => {
-  for (const levelId of ["balance", "bigloss", "aug9", "network", "storm"]) {
+test("result sentences are distinct and true for win, loss and tie on all six levels", () => {
+  for (const levelId of ["balance", "bigloss", "aug9", "network", "storm", "apr28"]) {
     const win = runLevel(levelId, 7, referenceActions(levelId, 7, DATA), DATA);
     const loss = runLevel(levelId, 7, [], DATA);
     assert.equal(win.won, true, `${levelId} reference wins`);

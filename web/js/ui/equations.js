@@ -93,6 +93,38 @@ export function equationsNode(levelId) {
         "Comparison operators on the same storm are always-cheapest and always-safe, both first-come-first-served with no second crew. The goal is to beat both objectives; the result chart compares all three.",
       ),
     );
+  } else if (levelId === "apr28") {
+    body.appendChild(
+      p(
+        "Level 6: two-bus equivalent on a 1 GVA, 400 kV base, identical to gridops.voltage. A stiff grid at E = 1.02 p.u. behind X = 0.04 p.u. feeds a southern area bus that exports active power P, injects reactive power Q (negative means absorption) and has net shunt susceptance b:",
+      ),
+    );
+    body.appendChild(
+      code("(E V)^2 = (P X)^2 + ((1 - b X) V^2 - Q X)^2"),
+    );
+    body.appendChild(
+      p(
+        "Plant at fixed power factor 0.98 absorbs Q = -tan(arccos 0.98) P. The share c on voltage control adds -0.33 u c P, where u is clipped (V_kV - 400) / 20 to -1 and 1. Voltage is the upper root found by bisection from 0.8 to 1.4 p.u. in 45 halvings, matching the Python model.",
+      ),
+    );
+    body.appendChild(
+      code("P(t) = sum of connected groups + 0.5 (1 - f),   f = min(t / 80, 1)\nb(t) = 1.8 + 0.4 f - 0.15 n_reactors"),
+    );
+    body.appendChild(
+      p(
+        "Eight groups have sizes 0.355, 0.727, 0.928, 0.6, 0.6, 0.6, 0.6 and 0.6 GW. With no protection review their thresholds are 419.3, 424.5, 426, 427, 428, 429, 430 and 431 kV, and a group trips after 0.5 s at or above its threshold. Protection review sets every threshold to 440 kV. Automatic reactors connect one step after 5 s at or above 420 kV. Each manual command connects one step 60 s after it is sent, at most four commands.",
+      ),
+    );
+    body.appendChild(
+      p(
+        "Cost in teaching units = 10 per % of plants on voltage control + 400 for protection review + 150 per automatic reactor; budget = 600. Win by losing no more than 355 MW (one group) at 90 s within budget. Score = round(60 + 25 if nothing is lost + 15 (1 - cost / 600)).",
+      ),
+    );
+    body.appendChild(
+      p(
+        "The model chooses the first three thresholds so the first three trips fall near the reported 57, 76 and 77 s after 12:32:00. That agreement is not validation: the thresholds, five later groups and electrical parameters are teaching choices, and the operators did not know the future sequence.",
+      ),
+    );
   } else if (levelId === "sandbox") {
     body.appendChild(
       p(

@@ -2005,3 +2005,68 @@ main {
     right: 0;
   }
 }
+
+/* Level 6: 28 April 2025 overvoltage cascade */
+.chart-marker-trip {
+  fill: var(--bad);
+  stroke: var(--panel);
+  stroke-width: 1.5;
+}
+.chart-trip-label {
+  fill: var(--bad);
+  font-size: 12px;
+  font-weight: 650;
+  font-family: var(--font);
+}
+.chart-reported-tick {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+.chart-reported-label {
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  font-family: var(--font);
+}
+.swatch-threshold {
+  border-top: 2px dashed var(--threshold);
+}
+.swatch-trip {
+  height: 10px;
+  width: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bad);
+}
+.swatch-reported {
+  height: 10px;
+  width: 3px;
+  border: 0;
+  background: var(--muted);
+}
+.apr28-commands {
+  margin-top: 4px;
+}
+.apr28-commands .queue-item {
+  font-size: 0.82rem;
+}
+.apr28-disclaimer {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.apr28-disclaimer a {
+  color: var(--accent);
+}
+@media (max-width: 680px) {
+  body[data-level="apr28"] .chart-trip-label,
+  body[data-level="apr28"] .chart-reported-label {
+    font-size: 12px;
+  }
+  .apr28-disclaimer {
+    font-size: 0.78rem;
+  }
+}
+.slider-row label.check-row {
+  justify-content: flex-start;
+}

@@ -49,6 +49,8 @@ test("page contains the required credits and disclaimer", () => {
   assert.ok(html.includes("IEEE PES Power Grid Library v23.07"));
   assert.ok(html.includes("CC BY 4.0"));
   assert.ok(html.includes("Kürşat Deniz"));
+  assert.ok(html.includes("28 April 2025"));
+  assert.ok(html.includes("Six short levels"));
 });
 
 test("static site has no external scripts, styles, fonts or audio", () => {
@@ -85,6 +87,7 @@ test("data files and vectors exist with enough cases", () => {
   const freq = JSON.parse(read(join(WEB, "data", "vectors_frequency.json")));
   const netVec = JSON.parse(read(join(WEB, "data", "vectors_network.json")));
   const casc = JSON.parse(read(join(WEB, "data", "vectors_cascade.json")));
+  const voltage = JSON.parse(read(join(WEB, "data", "vectors_voltage.json")));
   const ref = JSON.parse(read(join(WEB, "data", "reference.json")));
   assert.equal(network.case.buses.length, 24);
   assert.equal(network.case.generators.length, 33);
@@ -96,6 +99,9 @@ test("data files and vectors exist with enough cases", () => {
   assert.ok(freq.cases.length >= 5);
   assert.ok(netVec.cases.length >= 20);
   assert.ok(casc.cases.length >= 50);
+  assert.ok(voltage.measures.length === 12);
+  assert.ok(voltage.measures.every((m) => m.times_s.length === 91));
+  assert.equal(voltage.measures[0].times_s[90], 90);
   assert.ok(ref.des_storm["50"].O0 && ref.des_storm["50"].O2);
 });
 

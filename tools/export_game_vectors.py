@@ -33,7 +33,7 @@ from scipy.optimize import linprog
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from gridops import cascade, data, frequency, gb2019, network, operators  # noqa: E402
+from gridops import cascade, data, frequency, gb2019, network, operators, voltage  # noqa: E402
 from gridops.constants import (  # noqa: E402
     LFDD_TRIGGER_HZ,
     NOMINAL_FREQUENCY_HZ,
@@ -48,6 +48,7 @@ EXPORT_FILES = (
     "vectors_network.json",
     "vectors_cascade.json",
     "vectors_storm_cascade.json",
+    "vectors_voltage.json",
     "reference.json",
 )
 FREQUENCY_TOL_HZ = 1e-6
@@ -59,6 +60,8 @@ CASCADE_TOL_MW = 1e-6
 CASCADE_TIME_TOL_S = 1e-6
 STORM_DISPATCH_COST_TOL_USD = 0.01
 STORM_DISPATCH_SHED_TOL_MW = 0.001
+VOLTAGE_TOL_KV = 1e-6
+VOLTAGE_TRIP_TOL_S = 0.0
 DEFAULT_NUM_TOL = 1e-6
 DEFAULT_REL_TOL = 1e-9
 
@@ -1170,6 +1173,70 @@ def export_reference() -> dict:
     return payload
 
 
+def export_voltage_vectors() -> dict:
+    """Export voltage measures sampled every 1 s for the level 6 browser model."""
+    parameters = {
+        "base_gva": voltage.BASE_POWER_GVA,
+        "base_kv": voltage.BASE_KV,
+        "e_pu": voltage.E_PU,
+        "x_pu": voltage.X_PU,
+        "power_factor": voltage.POWER_FACTOR,
+        "voltage_control_gain": voltage.VOLTAGE_CONTROL_GAIN,
+        "b0": voltage.B0,
+        "b_rise": voltage.B_RISE,
+        "ramp_gw": voltage.RAMP_GW,
+        "ramp_time_s": voltage.RAMP_TIME_S,
+        "reactor_step_b": voltage.REACTOR_STEP_B,
+        "manual_delay_s": voltage.MANUAL_DELAY_S,
+        "auto_threshold_kv": voltage.AUTO_THRESHOLD_KV,
+        "auto_dwell_s": voltage.AUTO_DWELL_S,
+        "trip_dwell_s": voltage.TRIP_DWELL_S,
+        "dt_s": voltage.DT_S,
+        "duration_s": voltage.DURATION_S,
+        "review_threshold_kv": voltage.REVIEW_THRESHOLD_KV,
+        "groups_gw": list(voltage.GROUPS_GW),
+        "thresholds_kv": list(voltage.TRIP_THRESHOLDS_KV),
+        "sample_interval_s": 1.0,
+    }
+    sample_steps = int(round(1.0 / voltage.DT_S))
+    measures = []
+    for name in voltage.MEASURE_OVERRIDES:
+        config = voltage.apply_measure(None, name)
+        trace = voltage.simulate_voltage(config)
+        times_s = []
+        values_kv = []
+        for sample_time in range(int(round(voltage.DURATION_S)) + 1):
+            index = sample_time * sample_steps
+            times_s.append(float(sample_time))
+            values_kv.append(float(trace.voltages_kv[index]))
+        measures.append(
+            {
+                "name": name,
+                "config": {
+                    "control_share": float(config.control_share),
+                    "protection_review": bool(config.protection_review),
+                    "auto_reactors": int(config.auto_reactors),
+                    "manual_command_times_s": [
+                        float(value) for value in config.manual_command_times_s
+                    ],
+                },
+                "times_s": times_s,
+                "voltages_kv": values_kv,
+                "trip_times_s": [
+                    None if value is None else float(value)
+                    for value in trace.trip_times_s
+                ],
+                "first_trip_s": (
+                    None if trace.first_trip_s is None else float(trace.first_trip_s)
+                ),
+                "lost_mw": float(trace.lost_mw),
+                "max_kv": float(trace.max_kv),
+                "reactors_connected": int(trace.reactors_connected),
+            }
+        )
+    return {"parameters": parameters, "measures": measures}
+
+
 def build_payloads() -> dict:
     network_payload = export_network()
     gb = export_gb2019()
@@ -1180,6 +1247,7 @@ def build_payloads() -> dict:
         "vectors_network.json": export_network_vectors(network_payload),
         "vectors_cascade.json": export_cascade_vectors(network_payload),
         "vectors_storm_cascade.json": export_storm_cascade_vectors(network_payload),
+        "vectors_voltage.json": export_voltage_vectors(),
         "reference.json": export_reference(),
     }
 
@@ -1239,6 +1307,13 @@ def numeric_tolerance(name: str, path: str):
         if "time_s" in path:
             return CASCADE_TIME_TOL_S, False
         return CASCADE_TOL_MW, False
+    if name == "vectors_voltage.json":
+        if ".voltages_kv" in path:
+            return VOLTAGE_TOL_KV, False
+        if path.endswith(".times_s") or ".times_s[" in path:
+            return VECTOR_TIME_TOL_S, False
+        if "trip" in path:
+            return VOLTAGE_TRIP_TOL_S, False
     if name == "network.json":
         if ".level5.dispatch." in path:
             if path.endswith(".linear_generation_cost"):
@@ -1275,7 +1350,7 @@ def compare_values(committed, regenerated, name: str, path: str = "$") -> None:
         left = float(committed)
         right = float(regenerated)
         scale = max(abs(left), abs(right))
-        allowed = base_tol + DEFAULT_REL_TOL * scale
+        allowed = 0.0 if base_tol == 0.0 else base_tol + DEFAULT_REL_TOL * scale
         if abs(left - right) > allowed:
             raise AssertionError(
                 f"{name}{path}: value differs beyond {allowed:g}: "
@@ -1316,6 +1391,7 @@ def check_exports() -> None:
         "vectors_storm_cascade.json": export_storm_cascade_vectors(
             {"level5": committed["network.json"]["level5"]}
         ),
+        "vectors_voltage.json": export_voltage_vectors(),
         "reference.json": export_reference(),
     }
     regenerated = {
@@ -1334,7 +1410,8 @@ def check_exports() -> None:
         f"network flow {NETWORK_FLOW_TOL_MW:g} MW, angle {NETWORK_ANGLE_TOL_RAD:g} rad; "
         f"cascade {CASCADE_TOL_MW:g} MW and {CASCADE_TIME_TOL_S:g} s; "
         f"storm dispatch cost {STORM_DISPATCH_COST_TOL_USD:g} USD and shed "
-        f"{STORM_DISPATCH_SHED_TOL_MW:g} MW; storm cascades recomputed from committed dispatch"
+        f"{STORM_DISPATCH_SHED_TOL_MW:g} MW; storm cascades recomputed from committed dispatch; "
+        f"voltage {VOLTAGE_TOL_KV:g} kV with exact trips"
     )
 
 

@@ -501,3 +501,256 @@ export function renderSparkbars(container, options) {
   );
   container.appendChild(svg);
 }
+
+// ---------------------------------------------------------------------------
+// Voltage chart for level 6 (28 April 2025)
+// ---------------------------------------------------------------------------
+
+// The voltage chart opens at 12:32:00 and ends at 12:33:30.
+export const VOLTAGE_CLOCK_START_S = 12 * 3600 + 32 * 60;
+
+function pad2(value) {
+  return String(value).padStart(2, "0");
+}
+
+export function formatVoltageClock(seconds) {
+  const total = Math.floor(Number(VOLTAGE_CLOCK_START_S) + Math.max(0, Number(seconds) || 0));
+  const hours = Math.floor(total / 3600) % 24;
+  const minutes = Math.floor(total / 60) % 60;
+  const secs = total % 60;
+  return `${pad2(hours)}:${pad2(minutes)}:${pad2(secs)}`;
+}
+
+export function renderVoltageChart(container, options) {
+  const {
+    duration = 90,
+    series = [],
+    yBounds = [400, 450],
+    thresholds = [
+      { value: 420, label: "420 kV Portugal" },
+      { value: 435, label: "435 kV Spain" },
+    ],
+    trips = [],
+    reportedTrips = [],
+    currentTime = null,
+    compact = false,
+  } = options;
+  clear(container);
+  const W = compact ? 340 : 760;
+  const H = compact ? 206 : 314;
+  const M = compact
+    ? { left: 44, right: 10, top: 18, bottom: 42 }
+    : { left: 56, right: 18, top: 22, bottom: 46 };
+  const minV = yBounds[0];
+  const maxV = yBounds[1];
+  const xOf = (t) =>
+    M.left +
+    (Math.max(0, Math.min(duration, t)) / duration) * (W - M.left - M.right);
+  const yOf = (v) =>
+    M.top + ((maxV - v) / (maxV - minV)) * (H - M.top - M.bottom);
+
+  const svg = svgEl("svg", {
+    viewBox: `0 0 ${W} ${H}`,
+    class: `chart-svg${compact ? " chart-svg-compact" : ""}`,
+    role: "img",
+    "aria-label": options.ariaLabel || "Voltage chart from 12:32:00 to 12:33:30",
+  });
+
+  const yTicks = niceTicks(minV, maxV, 5);
+  for (const tick of yTicks) {
+    const y = yOf(tick);
+    svg.appendChild(
+      svgEl("line", { x1: M.left, x2: W - M.right, y1: y, y2: y, class: "chart-grid" }),
+    );
+    svg.appendChild(
+      svgEl("text", {
+        x: M.left - 6,
+        y: y + 4,
+        "text-anchor": "end",
+        class: "chart-tick",
+        text: tick.toFixed(0),
+      }),
+    );
+  }
+
+  const tickStep = compact ? 30 : 15;
+  const xTicks = [];
+  for (let t = 0; t <= duration + 1e-9; t += tickStep) xTicks.push(t);
+  for (const tick of xTicks) {
+    const x = xOf(tick);
+    svg.appendChild(
+      svgEl("line", { x1: x, x2: x, y1: M.top, y2: H - M.bottom, class: "chart-grid" }),
+    );
+    svg.appendChild(
+      svgEl("text", {
+        x,
+        y: H - M.bottom + 16,
+        "text-anchor": tick === 0 ? "start" : tick >= duration - 1e-9 ? "end" : "middle",
+        class: "chart-tick",
+        text: formatVoltageClock(tick),
+      }),
+    );
+  }
+  svg.appendChild(
+    svgEl("line", {
+      x1: M.left,
+      x2: W - M.right,
+      y1: H - M.bottom,
+      y2: H - M.bottom,
+      class: "chart-axis",
+    }),
+  );
+  svg.appendChild(
+    svgEl("line", {
+      x1: M.left,
+      x2: M.left,
+      y1: M.top,
+      y2: H - M.bottom,
+      class: "chart-axis",
+    }),
+  );
+  svg.appendChild(
+    svgEl("text", { x: M.left, y: 12, class: "chart-axis-label", text: "Voltage (kV)" }),
+  );
+  if (!compact) {
+    svg.appendChild(
+      svgEl("text", {
+        x: W - M.right,
+        y: H - 4,
+        "text-anchor": "end",
+        class: "chart-axis-label",
+        text: "Clock time",
+      }),
+    );
+  }
+
+  for (const threshold of thresholds) {
+    const y = yOf(threshold.value);
+    svg.appendChild(
+      svgEl("line", {
+        x1: M.left,
+        x2: W - M.right,
+        y1: y,
+        y2: y,
+        class: "chart-threshold",
+      }),
+    );
+    svg.appendChild(
+      svgEl("text", {
+        x: M.left + 4,
+        y: y - 4,
+        class: "chart-threshold-label",
+        text: threshold.label,
+      }),
+    );
+  }
+
+  for (const s of series) {
+    const maxTime = s.maxTime !== undefined ? s.maxTime : duration;
+    const d = buildPath(s.times, s.values, xOf, yOf, maxTime);
+    if (!d) continue;
+    svg.appendChild(
+      svgEl("path", { d, class: `chart-line chart-line-${s.kind || "model"}` }),
+    );
+  }
+
+  if (currentTime !== null) {
+    const x = xOf(currentTime);
+    svg.appendChild(
+      svgEl("line", {
+        x1: x,
+        x2: x,
+        y1: M.top,
+        y2: H - M.bottom,
+        class: "chart-cursor",
+      }),
+    );
+  }
+
+  const firstSeries = series[0] || { times: [], values: [] };
+  const valueAt = (time) => {
+    let best = firstSeries.values[0] ?? 420;
+    let bestDiff = Infinity;
+    for (let i = 0; i < firstSeries.times.length; i += 1) {
+      const diff = Math.abs(firstSeries.times[i] - time);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = firstSeries.values[i];
+      }
+    }
+    return best;
+  };
+
+  const reported = reportedTrips
+    .map((trip) => Number(trip.time_s ?? trip))
+    .filter((time) => Number.isFinite(time) && time >= 0 && time <= duration + 1e-9);
+  for (const time of reported) {
+    const x = xOf(time);
+    svg.appendChild(
+      svgEl("line", {
+        x1: x,
+        x2: x,
+        y1: H - M.bottom,
+        y2: H - M.bottom + 6,
+        class: "chart-reported-tick",
+      }),
+    );
+  }
+  if (reported.length > 0) {
+    const mid = (Math.min(...reported) + Math.max(...reported)) / 2;
+    svg.appendChild(
+      svgEl("text", {
+        x: xOf(mid),
+        y: H - 7,
+        "text-anchor": "middle",
+        class: "chart-reported-label",
+        text: "reported",
+      }),
+    );
+  }
+
+  const sortedTrips = trips
+    .map((trip) => ({
+      time_s: Number(trip.time_s),
+      mw: Number(trip.mw ?? 0),
+      voltage_kv: Number.isFinite(Number(trip.voltage_kv))
+        ? Number(trip.voltage_kv)
+        : valueAt(Number(trip.time_s)),
+    }))
+    .filter((trip) => trip.time_s >= 0 && trip.time_s <= duration + 1e-9)
+    .sort((a, b) => a.time_s - b.time_s);
+  // Trips within 3 s share one label, because separate labels would overlap.
+  const clusters = [];
+  for (const trip of sortedTrips) {
+    const x = xOf(trip.time_s);
+    const y = yOf(trip.voltage_kv);
+    const last = clusters[clusters.length - 1];
+    if (last && trip.time_s - last.time_s <= 3) {
+      last.count += 1;
+      last.mw += trip.mw;
+    } else {
+      clusters.push({ time_s: trip.time_s, x, y, mw: trip.mw, count: 1 });
+    }
+    svg.appendChild(
+      svgEl("circle", {
+        cx: x,
+        cy: y,
+        r: 4.5,
+        class: "chart-marker chart-marker-trip",
+      }),
+    );
+  }
+  for (const cluster of clusters) {
+    const mw = Math.round(cluster.mw).toLocaleString("en-US");
+    svg.appendChild(
+      svgEl("text", {
+        x: Math.max(M.left + 2, cluster.x - 8),
+        y: Math.max(M.top + 12, cluster.y - 9),
+        "text-anchor": "end",
+        class: "chart-marker-label chart-trip-label",
+        text: cluster.count === 1 ? `${mw} MW` : `${cluster.count} groups, ${mw} MW`,
+      }),
+    );
+  }
+  container.appendChild(svg);
+}

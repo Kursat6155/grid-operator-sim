@@ -59,6 +59,11 @@ test("level 4 clock is 4x until the second failure and while a timer has 120 s o
   assert.equal(clockLabel("network", afterFailure, 1), "Clock: 20x real time");
   assert.equal(clockLabel("network", noFailure, 2), "Clock: 8x real time");
   assert.equal(baseClockRate("balance", {}), 2);
+  assert.equal(baseClockRate("apr28", {}), 1);
+  assert.equal(clockRate("apr28", {}, 1), 1);
+  assert.equal(clockRate("apr28", {}, 0.5), 0.5);
+  assert.equal(clockRate("apr28", {}, 2), 2);
+  assert.equal(clockLabel("apr28", {}, 1), "Clock: 1x real time");
   assert.equal(clockLabel("balance", {}, 0.5), "Clock: 1x real time");
   assert.equal(clockLabel("storm", {}, 1), "Clock: 4 h per second");
   assert.equal(
@@ -94,7 +99,7 @@ test("scenario naming is used only by seeded scenario levels and the storm week"
     button: "New storm",
     noun: "Storm number",
   });
-  for (const levelId of ["bigloss", "aug9", "sandbox"]) {
+  for (const levelId of ["bigloss", "aug9", "apr28", "sandbox"]) {
     const naming = scenarioNaming(levelId, 1);
     assert.equal(naming.show, false, levelId);
     assert.ok(!naming.badge.includes("Storm"));
@@ -104,19 +109,22 @@ test("scenario naming is used only by seeded scenario levels and the storm week"
   assert.ok(!scenarioNaming("network", 1).button.includes("storm"));
 });
 
-test("progress counts only the five scored levels and never clears the sandbox", () => {
-  assert.deepEqual([...SCORED_LEVEL_IDS], ["balance", "bigloss", "aug9", "network", "storm"]);
-  assert.equal(SCORED_LEVEL_IDS.length, 5);
+test("progress counts only the six scored levels and never clears the sandbox", () => {
+  assert.deepEqual(
+    [...SCORED_LEVEL_IDS],
+    ["balance", "bigloss", "aug9", "network", "storm", "apr28"],
+  );
+  assert.equal(SCORED_LEVEL_IDS.length, 6);
   assert.equal(progressSummary({ sandbox: { won: true, score: 100 } }), "No levels completed yet.");
   assert.equal(
     progressSummary({ balance: { won: true, score: 99 }, sandbox: { won: true, score: 100 } }),
-    "1 of 5 levels cleared. Best scores are saved for played levels (1).",
+    "1 of 6 levels cleared. Best scores are saved for played levels (1).",
   );
   const all = Object.fromEntries(SCORED_LEVEL_IDS.map((id) => [id, { won: true, score: 100 }]));
   all.sandbox = { won: true, score: 100 };
   assert.equal(
     progressSummary(all),
-    "5 of 5 levels cleared. Best scores are saved for played levels (5).",
+    "6 of 6 levels cleared. Best scores are saved for played levels (6).",
   );
   const main = readFileSync(join(HERE, "..", "web", "js", "ui", "main.js"), "utf8");
   assert.ok(main.includes("progressSummary(progress.best)"));

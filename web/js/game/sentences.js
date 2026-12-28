@@ -144,6 +144,123 @@ function stormSentence(result, outcome) {
   return `Total cost ${total} did not finish below both comparison operators (always-cheapest ${cheap}, always-safe ${safe}): ${breakdown} with a ${crew}.`;
 }
 
+function apr28Sentence(result, outcome) {
+  const lost = Number(result.lost_mw).toLocaleString("en-US");
+  const cost = fixed(result.cost, 0);
+  const budget = fixed(result.budget ?? 600, 0);
+  const limit = fixed(result.max_lost_mw ?? 355, 0);
+  const trips = Array.isArray(result.trips) ? result.trips.length : null;
+  if (outcome === "win") {
+    if (Number(result.lost_mw ?? 0) <= 1e-9) {
+      return `No plant group tripped and the plan cost ${cost} of ${budget} teaching units.`;
+    }
+    const groupPhrase =
+      trips === 1 || (trips === null && Number(result.lost_mw) <= 355 + 1e-9)
+        ? "One plant group"
+        : `${trips ?? "Some"} plant groups`;
+    return `${groupPhrase} (${lost} MW) tripped, within the ${limit} MW limit, at cost ${cost} of ${budget} teaching units.`;
+  }
+  if (outcome === "tie") {
+    return `Finished on the boundary with ${lost} MW lost at cost ${cost} of ${budget} teaching units.`;
+  }
+  const missed = [];
+  if (Number(result.lost_mw ?? 0) > Number(result.max_lost_mw ?? 355) + 1e-9) {
+    missed.push(`lost ${lost} MW above the ${limit} MW limit`);
+  }
+  if (
+    !result.within_budget ||
+    Number(result.cost) > Number(result.budget ?? 600) + 1e-9
+  ) {
+    missed.push(`cost ${cost} exceeded the ${budget}-unit budget`);
+  }
+  if (missed.length === 0) missed.push("the 90 s run did not clear the win rule");
+  return `Did not clear the goal: ${missed.join("; ")}.`;
+}
+
+function formatMw(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "—";
+  return Number.isInteger(number) ? String(number) : number.toFixed(1).replace(/\.0$/, "");
+}
+
+export function apr28Explanation(result) {
+  if (!result) return [];
+  const lost = Number(result.lost_mw ?? 0);
+  const cost = fixed(result.cost, 0);
+  const budget = fixed(result.budget ?? 600, 0);
+  const maxKv = fixed(result.max_kv, 1);
+  const trips = Array.isArray(result.trips)
+    ? result.trips
+    : (result.trip_times_s || [])
+        .map((time, index) => (time === null ? null : { time_s: time, group_index: index }))
+        .filter(Boolean);
+  const firstTrip =
+    trips.length > 0
+      ? Math.min(...trips.map((trip) => Number(trip.time_s)))
+      : result.first_trip_s !== null && result.first_trip_s !== undefined
+        ? Number(result.first_trip_s)
+        : null;
+  const sentences = [];
+  if (trips.length === 0) {
+    sentences.push(
+      `By 12:33:30 no plant group had tripped; the highest voltage was ${maxKv} kV and the plan cost ${cost} of ${budget} units.`,
+    );
+  } else if (lost <= 355 + 1e-9) {
+    sentences.push(
+      `By 12:33:30 one plant group (${formatMw(lost)} MW) had tripped at ${fixed(firstTrip, 1)} s; the highest voltage was ${maxKv} kV and the plan cost ${cost} of ${budget} units.`,
+    );
+  } else {
+    sentences.push(
+      `By 12:33:30, ${trips.length} plant groups had tripped, losing ${Number(lost).toLocaleString("en-US")} MW; the first went at ${fixed(firstTrip, 1)} s and the highest voltage was ${maxKv} kV.`,
+    );
+  }
+  sentences.push(
+    `Losing a plant raises the voltage because it stops absorbing reactive power and the line carries less active power${
+      trips.length > 1 ? ", so each loss pushed the next group closer to its limit" : ""
+    }.`,
+  );
+  if (!result.won) {
+    if (
+      result.latest_command_s !== null &&
+      result.latest_command_s !== undefined &&
+      Number(result.latest_command_s) > 16.1 + 1e-9
+    ) {
+      sentences.push(
+        "The last useful moment was 12:32:16 (16.1 s), when the voltage still looked normal at 413.4 kV; a command sent later connects after the second group has gone.",
+      );
+    }
+    if (!result.within_budget || Number(result.cost) > Number(result.budget ?? 600) + 1e-9) {
+      sentences.push(
+        "Try a plan within 600 units: protection review alone costs 400 and keeps every group connected.",
+      );
+    } else {
+      sentences.push(
+        "Try protection review before starting, or send a reactor command early: it needs 60 s to connect.",
+      );
+    }
+  } else if (lost <= 1e-9) {
+    if (result.config?.protection_review) {
+      sentences.push(
+        "Try 50% voltage control without protection review to compare two ways to keep every group connected.",
+      );
+    } else if (Number(result.config?.control_pct ?? 0) >= 50) {
+      sentences.push(
+        "Try protection review instead: it also keeps every group connected and costs 400 units.",
+      );
+    } else {
+      sentences.push(
+        "Try protection review or 50% voltage control to compare two ways to keep every group connected.",
+      );
+    }
+  } else {
+    sentences.push(
+      "Try protection review or 50% voltage control to keep every group connected; both fit the 600-unit budget.",
+    );
+  }
+  return sentences;
+}
+
+
 export function resultSentence(levelId, result, outcomeOverride = null) {
   if (!result) return "No result is available yet.";
   const outcome = outcomeOf(result, outcomeOverride);
@@ -152,6 +269,7 @@ export function resultSentence(levelId, result, outcomeOverride = null) {
   if (levelId === "aug9") return aug9Sentence(result, outcome);
   if (levelId === "network") return networkSentence(result, outcome);
   if (levelId === "storm") return stormSentence(result, outcome);
+  if (levelId === "apr28") return apr28Sentence(result, outcome);
   return "The sandbox has no score; the curve shows how inertia, reserves and automatic demand cut act.";
 }
 
