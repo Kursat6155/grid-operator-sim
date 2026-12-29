@@ -1,4 +1,6 @@
-# grid-operator-sim
+# Grid Operator Simulator: Frequency, Voltage and Blackouts
+
+A tested Python package for power-grid frequency response, adequacy, power flow, cascading outages and a year of grid operation with open data.
 
 [![CI](https://github.com/Kursat6155/grid-operator-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/Kursat6155/grid-operator-sim/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -316,6 +318,12 @@ grid-operator-sim/
 - [fewer-lines-more-power](https://github.com/Kursat6155/fewer-lines-more-power): switch off power lines and deliver more, with a proven maximum
 
 All projects by topic: [topic explorer](https://kursat6155.github.io/strategos-portfolio/).
+
+## Related simulations
+
+- [PID Control](https://eigenarium.com/en/sim/pid-control/): proportional and integral action, the idea behind frequency control.
+
+[Eigenarium](https://eigenarium.com/en/) is my free, open collection of interactive science simulations.
 
 ## Contributing
 
